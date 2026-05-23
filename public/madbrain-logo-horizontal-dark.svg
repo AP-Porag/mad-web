@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 64" role="img" aria-label="madbrain.dev">
+  <title>madbrain.dev</title>
+  <rect width="64" height="64" rx="14" fill="#FF5500"/>
+  <text x="32" y="46" text-anchor="middle" font-family="ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace" font-size="44" font-weight="600" fill="#FFFFFF">M</text>
+  <text x="74" y="55" font-family="ui-monospace, 'JetBrains Mono', 'SF Mono', Menlo, monospace" font-size="46" font-weight="500" fill="#FFFFFF">madbrain<tspan fill="#FF5500">.</tspan><tspan fill="#9CA3AF">dev</tspan></text>
+</svg>

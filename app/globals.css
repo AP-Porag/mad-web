@@ -1,0 +1,166 @@
+/* app/globals.css */
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-display: var(--font-jetbrains-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+
+  --color-mad-orange: oklch(0.668 0.235 35.5);
+  --color-mad-orange-foreground: oklch(1 0 0);
+  --color-mad-ink: oklch(0.137 0.024 257.4);
+  --color-mad-paper: oklch(0.984 0.003 95);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+}
+
+:root {
+  --background: oklch(0.984 0.003 95);
+  --foreground: oklch(0.137 0.024 257.4);
+
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.137 0.024 257.4);
+
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.137 0.024 257.4);
+
+  --primary: oklch(0.668 0.235 35.5);
+  --primary-foreground: oklch(1 0 0);
+
+  --secondary: oklch(0.96 0.006 95);
+  --secondary-foreground: oklch(0.137 0.024 257.4);
+
+  --muted: oklch(0.955 0.006 95);
+  --muted-foreground: oklch(0.551 0.027 264);
+
+  --accent: oklch(0.668 0.235 35.5);
+  --accent-foreground: oklch(1 0 0);
+
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(1 0 0);
+
+  --success: oklch(0.648 0.15 152);
+  --warning: oklch(0.748 0.16 80);
+  --info: oklch(0.628 0.18 245);
+
+  --border: oklch(0.901 0.011 92);
+  --input: oklch(0.901 0.011 92);
+  --ring: oklch(0.668 0.235 35.5);
+}
+
+.dark {
+  --background: oklch(0.137 0.024 257.4);
+  --foreground: oklch(0.984 0.003 95);
+
+  --card: oklch(0.18 0.024 257.4);
+  --card-foreground: oklch(0.984 0.003 95);
+
+  --popover: oklch(0.18 0.024 257.4);
+  --popover-foreground: oklch(0.984 0.003 95);
+
+  --primary: oklch(0.71 0.22 36);
+  --primary-foreground: oklch(0.137 0.024 257.4);
+
+  --secondary: oklch(0.23 0.022 257);
+  --secondary-foreground: oklch(0.984 0.003 95);
+
+  --muted: oklch(0.22 0.022 257);
+  --muted-foreground: oklch(0.708 0.022 261);
+
+  --accent: oklch(0.71 0.22 36);
+  --accent-foreground: oklch(0.137 0.024 257.4);
+
+  --destructive: oklch(0.65 0.22 27);
+  --destructive-foreground: oklch(1 0 0);
+
+  --success: oklch(0.7 0.16 152);
+  --warning: oklch(0.78 0.16 80);
+  --info: oklch(0.7 0.18 245);
+
+  --border: oklch(0.279 0.041 260);
+  --input: oklch(0.279 0.041 260);
+  --ring: oklch(0.71 0.22 36);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans);
+    line-height: 1.6;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+  .text-overline {
+    @apply text-xs font-medium uppercase tracking-wider;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-background;
+  }
+  ::selection {
+    background-color: oklch(0.668 0.235 35.5 / 0.2);
+    color: inherit;
+  }
+}
+
+@layer utilities {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .container-prose {
+    @apply mx-auto w-full max-w-3xl px-4 sm:px-6;
+  }
+}

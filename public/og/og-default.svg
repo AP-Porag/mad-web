@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FAFAF7"/>
+      <stop offset="100%" stop-color="#F1EDE3"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.85" cy="0.15" r="0.55">
+      <stop offset="0%" stop-color="#FF5500" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FF5500" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+
+  <g transform="translate(80, 80)">
+    <rect width="76" height="76" rx="16" fill="#FF5500"/>
+    <text x="38" y="56" text-anchor="middle" font-family="ui-monospace, monospace" font-size="54" font-weight="600" fill="#FFFFFF">M</text>
+    <text x="96" y="55" font-family="ui-monospace, monospace" font-size="38" font-weight="500" fill="#0A0E1A">madbrain<tspan fill="#FF5500">.</tspan><tspan fill="#6B7280">dev</tspan></text>
+  </g>
+
+  <text x="80" y="320" font-family="ui-monospace, monospace" font-size="68" font-weight="600" fill="#0A0E1A" letter-spacing="-1.5">Software that runs your</text>
+  <text x="80" y="400" font-family="ui-monospace, monospace" font-size="68" font-weight="600" fill="#0A0E1A" letter-spacing="-1.5">business, not the other</text>
+  <text x="80" y="480" font-family="ui-monospace, monospace" font-size="68" font-weight="600" fill="#0A0E1A" letter-spacing="-1.5">way around<tspan fill="#FF5500">.</tspan></text>
+
+  <text x="80" y="555" font-family="Inter, sans-serif" font-size="26" fill="#6B7280">Custom databases, dashboards, and SaaS products — for growing teams.</text>
+</svg>
