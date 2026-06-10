@@ -1,0 +1,41 @@
+---
+title: Logistics inventory system rebuilt as a single web app
+slug: logistics-inventory-system
+category: Databases & Dashboards
+outcome: Cut weekly admin time by 18 hours and replaced 12 spreadsheets with one database.
+image: /images/work/logistics-inventory-system.webp
+publishedAt: 2026-03-14
+readingTime: 7 min read
+featured: true
+order: 1
+client: Mid-Atlantic logistics operator (US)
+industry: Logistics
+services:
+  - custom-databases
+  - admin-panels
+stack:
+  - Laravel
+  - Inertia
+  - PostgreSQL
+  - AWS
+---
+
+A regional logistics operator was running their inventory across twelve shared spreadsheets, three email threads, and one whiteboard. Stock counts drifted weekly. Drivers called dispatch to ask what was on the truck. Two managers spent half of every Friday reconciling numbers.
+
+We rebuilt the entire workflow into a single Laravel + Inertia web app backed by PostgreSQL. Every warehouse, truck, and SKU lives in one source of truth. Drivers scan barcodes on their phone. Managers see live stock across all locations.
+
+## What we did
+
+- Migrated all twelve spreadsheets into a normalized PostgreSQL schema
+- Built a manager-facing admin panel for stock, transfers, and audits
+- Built a mobile-first driver view for scan-and-update from the road
+- Set up automated daily reconciliation reports
+- Hosted the app on AWS with daily encrypted backups
+
+## What changed
+
+- Weekly admin time dropped from 22 hours to 4 hours
+- Stock discrepancy rate fell from 6.3% to under 1%
+- Dispatch calls about truck contents dropped by ~80%
+
+The team kept their existing process — they just stopped fighting the tools.

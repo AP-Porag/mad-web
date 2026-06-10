@@ -1,0 +1,41 @@
+---
+title: E-commerce price tracker scaled to 40,000 SKUs
+slug: ecommerce-price-tracker
+category: Web Scraping & Data
+outcome: Pulled competitor pricing across 11 retailers nightly with zero manual work.
+image: /images/work/ecommerce-price-tracker.webp
+publishedAt: 2026-01-30
+readingTime: 5 min read
+featured: true
+order: 3
+client: DTC brand operator (UK)
+industry: E-commerce
+services:
+  - web-scraping
+  - api-integration
+stack:
+  - Node.js
+  - Playwright
+  - PostgreSQL
+  - VPS
+---
+
+A UK direct-to-consumer brand was losing margin because they couldn't tell when competitors discounted. Their team manually checked 11 retailer sites twice a week. By the time they spotted a price drop, they had already lost three days of conversions.
+
+We built a headless scraping pipeline that pulls competitor prices nightly, normalizes them into a shared schema, and pushes alerts when a tracked SKU moves more than 4%.
+
+## What we built
+
+- 11 site-specific scrapers using Playwright with rotating proxies
+- A normalization layer mapping competitor SKUs to internal product IDs
+- A PostgreSQL warehouse for historical pricing
+- A Slack alert channel for material price moves
+- A simple internal dashboard for the merchandising team
+
+## What changed
+
+- Coverage grew from ~600 manually-checked SKUs to 40,000 tracked nightly
+- Time-to-react on competitor price drops dropped from 3 days to 12 hours
+- Merchandising team reclaimed roughly 9 hours per week
+
+The pipeline has been running nightly for six months with under 30 minutes of monthly maintenance.
