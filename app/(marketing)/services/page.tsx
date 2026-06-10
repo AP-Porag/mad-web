@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button"
 import { JsonLd } from "@/components/shared/JsonLd"
 import { ServiceCard } from "@/components/shared/ServiceCard"
 import { FAQ } from "@/components/shared/FAQ"
-import { SERVICES } from "@/content/services"
+// import { SERVICES } from "@/content/services"
+import { services as SERVICES } from "@/content/services"
 import { SITE } from "@/lib/site"
 import { buildBreadcrumbJsonLd } from "@/lib/seo"
 import { cn } from "@/lib/utils"
@@ -141,9 +142,13 @@ export function generateMetadata(): Metadata {
 }
 
 export default function ServicesPage(): React.JSX.Element {
+    // const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    //     { name: "Home", item: SITE.url },
+    //     { name: "Services", item: `${SITE.url}/services` },
+    // ])
     const breadcrumbJsonLd = buildBreadcrumbJsonLd([
-        { name: "Home", item: SITE.url },
-        { name: "Services", item: `${SITE.url}/services` },
+        { name: "Home", path: "/" },
+        { name: "Services", path: "/services" },
     ])
 
     return (

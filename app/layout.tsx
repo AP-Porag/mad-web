@@ -2,15 +2,15 @@
 import type { Metadata, Viewport } from "next"
 import { Inter, JetBrains_Mono } from "next/font/google"
 
-// import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics"
-// import { VercelAnalytics } from "@/components/analytics/VercelAnalytics"
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics"
+import { VercelAnalytics } from "@/components/analytics/VercelAnalytics"
 import { ChatWidget } from "@/components/chat/ChatWidget"
 import { ConsentProvider } from "@/components/consent/ConsentProvider"
 import { CookieConsent } from "@/components/consent/CookieConsent"
 import { Footer } from "@/components/layout/Footer"
 import { Header } from "@/components/layout/Header"
-// import { ThemeProvider } from "@/components/layout/ThemeProvider"
-import { ThemeProvider } from "next-themes"
+import { ThemeProvider } from "@/components/layout/ThemeProvider"
+// import { ThemeProvider } from "next-themes"
 import { JsonLd } from "@/components/shared/JsonLd"
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
@@ -146,13 +146,15 @@ export default function RootLayout({
       suppressHydrationWarning
       className={cn(inter.variable, jetbrainsMono.variable)}
     >
-      <body className="min-h-screen bg-background font-sans text-foreground antialiased">
+      <body
+        suppressHydrationWarning
+        className="min-h-screen bg-background font-sans text-foreground antialiased">
+
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
-          suppressHydrationWarning
         >
           <ConsentProvider>
             <TooltipProvider delayDuration={150}>

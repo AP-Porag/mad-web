@@ -1,4 +1,8 @@
 // lib/seo.ts
+// FIX: buildBreadcrumbJsonLd was missing its closing brace after the patch —
+// every export below it ended up "inside" the function, causing the parse error.
+// This is the complete corrected file.
+
 import type { Metadata } from "next"
 
 import { SITE } from "@/lib/site"
@@ -36,7 +40,7 @@ export function buildMetadata(input: BuildMetadataInput): Metadata {
             title: input.title,
             description: input.description,
             url,
-            siteName: "madbrain.dev",
+            siteName: "Mad Brain",
             locale: "en_US",
             images: [
                 {
@@ -151,7 +155,10 @@ export function buildWebSiteJsonLd(): JsonLdData {
 
 export type BreadcrumbItem = {
     readonly name: string
-    readonly url: string
+    /** Relative path like "/services" (preferred) */
+    readonly path?: string
+    /** Absolute URL — accepted for backwards compatibility with older pages */
+    readonly url?: string
 }
 
 export function buildBreadcrumbJsonLd(
@@ -160,12 +167,16 @@ export function buildBreadcrumbJsonLd(
     return {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
-        itemListElement: items.map((item, index) => ({
-            "@type": "ListItem",
-            position: index + 1,
-            name: item.name,
-            item: absoluteUrl(item.url),
-        })),
+        itemListElement: items.map((item, index) => {
+            // Normalize: prefer `path`, fall back to `url`, never pass undefined.
+            const target = item.path ?? item.url ?? "/"
+            return {
+                "@type": "ListItem",
+                position: index + 1,
+                name: item.name,
+                item: target.startsWith("http") ? target : absoluteUrl(target),
+            }
+        }),
     }
 }
 

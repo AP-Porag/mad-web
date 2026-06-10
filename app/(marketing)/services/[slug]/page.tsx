@@ -104,17 +104,21 @@ export default async function ServicePage({
     const categoryLabel = COLUMN_LABELS[service.megaMenuColumn]
     const pageUrl = `${SITE.url}/services/${service.slug}`
 
+    // const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    //     { name: "Home", url: SITE.url },
+    //     { name: "Services", url: `${SITE.url}/services` },
+    //     { name: service.title, url: pageUrl },
+    // ])
     const breadcrumbJsonLd = buildBreadcrumbJsonLd([
-        { name: "Home", url: SITE.url },
-        { name: "Services", url: `${SITE.url}/services` },
-        { name: service.title, url: pageUrl },
+        { name: "Home", path: "/" },
+        { name: "Services", path: "/services" },
+        { name: service.title, path: `/services/${service.slug}` },
     ])
     const serviceJsonLd = buildServiceJsonLd({
         name: stripTrailingPeriod(service.longTitle),
         description: service.description,
-        url: pageUrl,
+        slug: service.slug,
         serviceType: service.title,
-        areaServed: SITE.regions,
         keywords: service.keywords,
     })
     const faqJsonLd = buildFaqJsonLd(service.faqs)

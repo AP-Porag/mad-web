@@ -46,10 +46,10 @@ export function slugify(input: string): string {
       .replace(/^-+|-+$/g, "")
 }
 
-export function absoluteUrl(path: string): string {
-  const base =
-      process.env.NEXT_PUBLIC_SITE_URL ?? "https://madbrain.dev"
+export function absoluteUrl(path?: string): string {
+  const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://madbrain.dev"
   const trimmed = base.replace(/\/$/, "")
+  if (!path) return trimmed
   const suffix = path.startsWith("/") ? path : `/${path}`
   return `${trimmed}${suffix}`
 }
