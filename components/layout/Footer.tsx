@@ -8,7 +8,7 @@ import Link from "next/link"
 //     Twitter,
 //     Youtube,
 // } from "lucide-react"
-import {Facebook, Github, Instagram, Linkedin, Twitter, Youtube} from "iconoir-react"
+import { Facebook, Github, Instagram, Linkedin, Twitter, Youtube } from "iconoir-react"
 
 import { SITE } from "@/lib/site"
 import Image from "next/image";
@@ -134,132 +134,132 @@ export function Footer(): React.ReactElement {
                             <li>
                                 <a
 
-                                href={SITE.social.linkedin}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                aria-label="LinkedIn"
-                                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground"
+                                    href={SITE.social.linkedin}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="LinkedIn"
+                                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground"
                                 >
-                                <Linkedin
-                                    aria-hidden="true"
-                                    className="h-4 w-4"
-                                    strokeWidth={1.5}
-                                />
-                            </a>
+                                    <Linkedin
+                                        aria-hidden="true"
+                                        className="h-4 w-4"
+                                        strokeWidth={1.5}
+                                    />
+                                </a>
+                            </li>
+                            <li>
+                                <a
+
+                                    href={SITE.social.twitter}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="Twitter / X"
+                                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground"
+                                >
+                                    <Twitter
+                                        aria-hidden="true"
+                                        className="h-4 w-4"
+                                        strokeWidth={1.5}
+                                    />
+                                </a>
+                            </li>
+                            <li>
+                                <a
+
+                                    href={SITE.social.facebook}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="Facebook"
+                                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground"
+                                >
+                                    <Facebook
+                                        aria-hidden="true"
+                                        className="h-4 w-4"
+                                        strokeWidth={1.5}
+                                    />
+                                </a>
+                            </li>
+                            <li>
+                                <a
+
+                                    href={SITE.social.instagram}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="Instagram"
+                                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground"
+                                >
+                                    <Instagram
+                                        aria-hidden="true"
+                                        className="h-4 w-4"
+                                        strokeWidth={1.5}
+                                    />
+                                </a>
+                            </li>
+                            <li>
+                                <a
+                                    href={SITE.social.youtube}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="YouTube"
+                                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground"
+                                >
+                                    <Youtube
+                                        aria-hidden="true"
+                                        className="h-4 w-4"
+                                        strokeWidth={1.5}
+                                    />
+                                </a>
+                            </li>
+                            <li>
+                                <a
+                                    href={SITE.social.github}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="GitHub"
+                                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground"
+                                >
+                                    <Github
+                                        aria-hidden="true"
+                                        className="h-4 w-4"
+                                        strokeWidth={1.5}
+                                    />
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                <div className="mt-10 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+                    <p>
+                        © {year} {SITE.name}. All rights reserved.
+                    </p>
+                    <ul className="flex flex-wrap items-center gap-4">
+                        <li>
+                            <Link
+                                href="/privacy"
+                                className="transition-colors hover:text-foreground"
+                            >
+                                Privacy
+                            </Link>
                         </li>
                         <li>
-                            <a
-
-                            href={SITE.social.twitter}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="Twitter / X"
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground"
+                            <Link
+                                href="/terms"
+                                className="transition-colors hover:text-foreground"
                             >
-                            <Twitter
-                                aria-hidden="true"
-                                className="h-4 w-4"
-                                strokeWidth={1.5}
-                            />
-                        </a>
-                    </li>
-                    <li>
-                        <a
-
-                        href={SITE.social.facebook}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label="Facebook"
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground"
-                        >
-                        <Facebook
-                            aria-hidden="true"
-                            className="h-4 w-4"
-                            strokeWidth={1.5}
-                        />
-                    </a>
-                </li>
-                <li>
-                    <a
-
-                    href={SITE.social.instagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Instagram"
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground"
-                    >
-                    <Instagram
-                        aria-hidden="true"
-                        className="h-4 w-4"
-                        strokeWidth={1.5}
-                    />
-                </a>
-            </li>
-            <li>
-                <a
-                href={SITE.social.youtube}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="YouTube"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground"
-                >
-                <Youtube
-                    aria-hidden="true"
-                    className="h-4 w-4"
-                    strokeWidth={1.5}
-                />
-            </a>
-        </li>
-    <li>
-        <a
-        href={SITE.social.github}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="GitHub"
-        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-accent/40 hover:text-foreground"
-        >
-            <Github
-                aria-hidden="true"
-                className="h-4 w-4"
-                strokeWidth={1.5}
-            />
-        </a>
-</li>
-</ul>
-</div>
-</div>
-    <div className="mt-10 flex flex-col gap-3 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-        <p>
-            © {year} {SITE.name}. All rights reserved.
-        </p>
-        <ul className="flex flex-wrap items-center gap-4">
-            <li>
-                <Link
-                    href="/privacy"
-                    className="transition-colors hover:text-foreground"
-                >
-                    Privacy
-                </Link>
-            </li>
-            <li>
-                <Link
-                    href="/terms"
-                    className="transition-colors hover:text-foreground"
-                >
-                    Terms
-                </Link>
-            </li>
-            <li>
-                <Link
-                    href="/cookies"
-                    className="transition-colors hover:text-foreground"
-                >
-                    Cookies
-                </Link>
-            </li>
-        </ul>
-    </div>
-</div>
-</footer>
-)
+                                Terms
+                            </Link>
+                        </li>
+                        <li>
+                            <Link
+                                href="/cookies"
+                                className="transition-colors hover:text-foreground"
+                            >
+                                Cookies
+                            </Link>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </footer>
+    )
 }

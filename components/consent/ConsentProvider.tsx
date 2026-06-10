@@ -1,51 +1,86 @@
-// components/consent/ConsentProvider.tsx
-"use client"
+// /components/consent/ConsentProvider.tsx
+'use client'
 
-import { createContext, useContext, useMemo } from "react"
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 
-import { useConsent } from "@/lib/consent-client"
-import type { ConsentState } from "@/lib/consent"
-
-type ConsentContextValue = {
-    readonly accepted: boolean
-    readonly declined: boolean
-    readonly decision: ConsentState
-    readonly accept: () => void
-    readonly decline: () => void
-    readonly reset: () => void
-}
-
-const ConsentContext = createContext<ConsentContextValue | null>(null)
+import {
+    ConsentContext,
+    DEFAULT_CONSENT_STATE,
+    readConsentFromStorage,
+    resetConsent as clearStored,
+    writeConsentToStorage,
+    type ConsentPreferences,
+    type ConsentState,
+} from '@/lib/consent'
 
 type ConsentProviderProps = {
-    readonly children: React.ReactNode
+    children: ReactNode
 }
 
-export function ConsentProvider({
-                                    children,
-                                }: ConsentProviderProps): React.ReactElement {
-    const consent = useConsent()
-    const value = useMemo<ConsentContextValue>(
-        () => ({
-            accepted: consent.accepted,
-            declined: consent.declined,
-            decision: consent.decision,
-            accept: consent.accept,
-            decline: consent.decline,
-            reset: consent.reset,
-        }),
-        [consent],
+export function ConsentProvider({ children }: ConsentProviderProps) {
+    // SSR-safe initial state: unhydrated, no consent.
+    const [state, setState] = useState<ConsentState>(DEFAULT_CONSENT_STATE)
+
+    // Hydrate from storage on mount.
+    useEffect(() => {
+        const stored = readConsentFromStorage()
+        if (stored) {
+            setState(stored)
+        } else {
+            setState((prev) => ({ ...prev, hydrated: true }))
+        }
+    }, [])
+
+    const persist = useCallback((next: ConsentState) => {
+        writeConsentToStorage(next)
+        setState(next)
+    }, [])
+
+    const acceptAll = useCallback(() => {
+        persist({
+            analytics: true,
+            marketing: true,
+            decided: true,
+            decidedAt: new Date().toISOString(),
+            version: 1,
+            hydrated: true,
+        })
+    }, [persist])
+
+    const declineAll = useCallback(() => {
+        persist({
+            analytics: false,
+            marketing: false,
+            decided: true,
+            decidedAt: new Date().toISOString(),
+            version: 1,
+            hydrated: true,
+        })
+    }, [persist])
+
+    const save = useCallback(
+        (prefs: ConsentPreferences) => {
+            persist({
+                analytics: Boolean(prefs.analytics),
+                marketing: Boolean(prefs.marketing),
+                decided: true,
+                decidedAt: new Date().toISOString(),
+                version: 1,
+                hydrated: true,
+            })
+        },
+        [persist]
     )
 
-    return (
-        <ConsentContext.Provider value={value}>{children}</ConsentContext.Provider>
-    )
-}
+    const reset = useCallback(() => {
+        clearStored()
+        setState({ ...DEFAULT_CONSENT_STATE, hydrated: true })
+    }, [])
 
-export function useConsentContext(): ConsentContextValue {
-    const ctx = useContext(ConsentContext)
-    if (!ctx) {
-        throw new Error("useConsentContext must be used inside ConsentProvider")
-    }
-    return ctx
+    const value = useMemo(
+        () => ({ state, acceptAll, declineAll, save, reset }),
+        [state, acceptAll, declineAll, save, reset]
+    )
+
+    return <ConsentContext.Provider value={value}>{children}</ConsentContext.Provider>
 }

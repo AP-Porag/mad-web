@@ -1,85 +1,89 @@
-// components/layout/Header.tsx
+// // components/layout/Header.tsx
 import Link from "next/link"
-import Image from "next/image"
 
-/**
- * Minimal header stub.
- *
- * The full mega-menu Header (Services mega menu + Work / Products /
- * Resources dropdowns + theme toggle + Book a call CTA + mobile sheet)
- * is delivered by PROMPT 1. This stub is just enough markup for
- * day-one deploys to render correctly, ship sitemap/robots/feed, and
- * pass Lighthouse without a missing-header layout shift.
- *
- * Replace this file's body with the full Header from PROMPT 1.
- */
+import { Logo } from "@/components/shared/Logo"
+import { ThemeToggle } from "@/components/layout/ThemeToggle"
+import { MobileNav } from "@/components/layout/MobileNav"
+import { ServicesMegaMenu } from "@/components/layout/MegaMenu"
+import { WorkDropdown } from "@/components/layout/WorkDropdown"
+import { ProductsDropdown } from "@/components/layout/ProductsDropdown"
+import { ResourcesDropdown } from "@/components/layout/ResourcesDropdown"
+import { Button } from "@/components/ui/button"
+import {
+    NavigationMenu,
+    NavigationMenuItem,
+    NavigationMenuLink,
+    NavigationMenuList,
+    navigationMenuTriggerStyle,
+} from "@/components/ui/navigation-menu"
+import { cn } from "@/lib/utils"
+
 export function Header(): React.ReactElement {
     return (
-        <header className="sticky top-0 z-30 w-full border-b border-border bg-background/95 backdrop-blur-sm supports-[backdrop-filter]:bg-background/80">
-            <div className="container-page flex h-16 items-center justify-between">
+        <header
+            className="sticky top-0 z-50 bg-background/95 border-b border-border"
+            role="banner"
+        >
+            <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
                 <Link
                     href="/"
-                    className="inline-flex items-center gap-2 rounded-lg p-1 -ml-1 focus-visible:ring-2 focus-visible:ring-accent"
-                    aria-label="madbrain.dev home"
+                    aria-label="madbrain.dev — Home"
+                    className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                 >
-                    <Image
-                        src="/madbrain-logo-horizontal-light.svg"
-                        alt="madbrain.dev"
-                        width={140}
-                        height={28}
-                        priority
-                        className="h-7 w-auto dark:hidden"
-                    />
-                    <Image
-                        src="/madbrain-logo-horizontal-dark.svg"
-                        alt="madbrain.dev"
-                        width={140}
-                        height={28}
-                        priority
-                        className="hidden h-7 w-auto dark:block"
-                    />
+                    <Logo variant="full" size="sm" />
                 </Link>
-                <nav
-                    aria-label="Primary"
-                    className="hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex"
+
+                <NavigationMenu
+                    className="hidden lg:flex"
+                    aria-label="Primary navigation"
                 >
-                    <Link
-                        href="/services"
-                        className="transition-colors hover:text-foreground"
+                    <NavigationMenuList>
+                        <ServicesMegaMenu />
+                        <WorkDropdown />
+                        <ProductsDropdown />
+                        <ResourcesDropdown />
+                        <NavigationMenuItem>
+                            <NavigationMenuLink asChild>
+                                <Link
+                                    href="/about"
+                                    className={cn(
+                                        navigationMenuTriggerStyle(),
+                                        "bg-transparent text-sm",
+                                    )}
+                                >
+                                    About
+                                </Link>
+                            </NavigationMenuLink>
+                        </NavigationMenuItem>
+                        <NavigationMenuItem>
+                            <NavigationMenuLink asChild>
+                                <Link
+                                    href="/contact"
+                                    className={cn(
+                                        navigationMenuTriggerStyle(),
+                                        "bg-transparent text-sm",
+                                    )}
+                                >
+                                    Contact
+                                </Link>
+                            </NavigationMenuLink>
+                        </NavigationMenuItem>
+                    </NavigationMenuList>
+                </NavigationMenu>
+
+                <div className="flex items-center gap-1 sm:gap-2">
+                    <div className="hidden lg:flex">
+                        <ThemeToggle />
+                    </div>
+                    <Button
+                        asChild
+                        size="sm"
+                        className="rounded-lg font-medium"
                     >
-                        Services
-                    </Link>
-                    <Link
-                        href="/work"
-                        className="transition-colors hover:text-foreground"
-                    >
-                        Work
-                    </Link>
-                    <Link
-                        href="/blog"
-                        className="transition-colors hover:text-foreground"
-                    >
-                        Blog
-                    </Link>
-                    <Link
-                        href="/about"
-                        className="transition-colors hover:text-foreground"
-                    >
-                        About
-                    </Link>
-                    <Link
-                        href="/contact"
-                        className="transition-colors hover:text-foreground"
-                    >
-                        Contact
-                    </Link>
-                </nav>
-                <Link
-                    href="/book"
-                    className="inline-flex h-9 items-center justify-center rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-                >
-                    Book a call
-                </Link>
+                        <Link href="/book">Book a call</Link>
+                    </Button>
+                    <MobileNav />
+                </div>
             </div>
         </header>
     )

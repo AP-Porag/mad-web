@@ -1,18 +1,19 @@
 // components/shared/JsonLd.tsx
-import type { JsonLdData } from "@/lib/seo"
+import Script from "next/script"
 
-type JsonLdProps = {
-    readonly data: JsonLdData | ReadonlyArray<JsonLdData>
-    readonly id?: string
+interface JsonLdProps {
+    data: Record<string, any>
+    id: string
 }
 
-export function JsonLd({ data, id }: JsonLdProps): React.ReactElement {
+export function JsonLd({ data, id }: JsonLdProps) {
     return (
-        <script
-            type="application/ld+json"
+        <Script
             id={id}
+            type="application/ld+json"
+            strategy="afterInteractive"
             dangerouslySetInnerHTML={{
-                __html: JSON.stringify(data).replace(/</g, "\\u003c"),
+                __html: JSON.stringify(data),
             }}
         />
     )
