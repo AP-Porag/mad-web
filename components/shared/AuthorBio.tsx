@@ -1,8 +1,8 @@
 // /components/shared/AuthorBio.tsx
 import Image from "next/image"
 import Link from "next/link"
-import { Github, Mail } from "lucide-react"
-import { Linkedin, Twitter } from "iconoir-react"
+import { Mail } from "lucide-react"
+import {Github, Linkedin, Twitter } from "iconoir-react"
 
 import { cn } from "@/lib/utils"
 import type { TeamMember } from "@/content/team"
@@ -45,7 +45,7 @@ export function AuthorBio({
             )}
             aria-label={`About ${name}`}
         >
-            <div className="flex-shrink-0">
+            <div className="shrink-0">
                 {showImage ? (
                     <div
                         className={cn(
