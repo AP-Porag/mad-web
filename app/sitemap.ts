@@ -41,6 +41,12 @@ const STATIC_ROUTES: ReadonlyArray<{
     { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
     { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
     { path: "/cookies", changeFrequency: "yearly", priority: 0.3 },
+    {
+    path: `${SITE.url}/book`,
+    // lastModified: new Date(),
+    changeFrequency: "monthly",
+    priority: 0.8,
+  },
 ]
 
 function readMdxSlugs(
