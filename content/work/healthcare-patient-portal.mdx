@@ -1,0 +1,37 @@
+// /content/work/healthcare-patient-portal.mdx
+---
+title: "Modernized patient portal for a multi-site clinic group"
+slug: "healthcare-patient-portal"
+category: "modernization"
+client: "Allied health clinic group with 6 locations (anonymized)"
+industry: "Healthcare"
+outcome: "Migrated a 9-year-old PHP portal to Next.js. Page loads dropped from 4.2s to 0.6s."
+challenge: "The existing portal ran on a custom PHP stack last meaningfully updated in 2016. Page loads were slow, mobile usability was poor, and the back-office team had stopped logging into the admin because it was painful to use."
+timeline: "14 weeks"
+teamSize: "2 senior engineers"
+stack: ["Next.js", "PostgreSQL", "Prisma", "AWS", "Cloudflare"]
+heroImage: "/images/work/healthcare-patient-portal.webp"
+ogImage: "/og/og-work-healthcare-patient-portal.webp"
+publishedAt: "2025-03-01"
+metaDescription: "How we migrated a 9-year-old PHP patient portal to a modern Next.js stack. Page loads cut from 4.2s to 0.6s."
+---
+
+## Where they started
+
+A working but tired PHP application. The patient-facing booking flow was slow on mobile, which mattered because 70% of bookings now happen on phones. The admin side was so frustrating to use that staff had built workarounds in spreadsheets, which then drifted out of sync with the real system.
+
+## What we built
+
+A full rebuild of the patient portal on Next.js and PostgreSQL. Same business logic, modern delivery. Strict feature parity in phase one so staff didn't have to relearn anything. A redesigned mobile booking flow that respects how people actually book appointments on a phone. A new admin that the back office actually wants to use.
+
+## How we built it
+
+We did not rewrite from a blank page. We mapped every existing flow first, then migrated piece by piece with a parallel-run window so we could verify outputs matched. The old system kept running for current bookings during the transition. We moved the data, not just the code.
+
+## The outcome
+
+Page load times dropped from 4.2 seconds on the old stack to 0.6 seconds on the new one. Mobile booking completion rate climbed from 58% to 81%. Back-office staff started using the new admin within the first week instead of routing around it.
+
+## What changed for the client
+
+They stopped apologizing to patients for a slow portal. The team stopped maintaining shadow spreadsheets. Future feature work is now a fraction of the cost because the foundation is healthy.

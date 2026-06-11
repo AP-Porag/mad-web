@@ -1,41 +1,38 @@
+// /content/work/logistics-inventory-system.mdx
 ---
-title: Logistics inventory system rebuilt as a single web app
-slug: logistics-inventory-system
-category: Databases & Dashboards
-outcome: Cut weekly admin time by 18 hours and replaced 12 spreadsheets with one database.
-image: /images/work/logistics-inventory-system.webp
-publishedAt: 2026-03-14
-readingTime: 7 min read
+title: "Inventory and dispatch system for a regional logistics operator"
+slug: "logistics-inventory-system"
+category: "databases-dashboards"
+client: "A regional 3PL operator (anonymized)"
+industry: "Logistics"
+outcome: "Replaced 12 spreadsheets with one system. Cut weekly admin time by 18 hours."
+challenge: "The team ran twelve linked Excel files across three warehouses. Reconciliation took half a day every Friday. Stock counts drifted. New hires needed two weeks just to understand the spreadsheets."
+timeline: "10 weeks"
+teamSize: "2 senior engineers"
+stack: ["Next.js", "PostgreSQL", "Prisma", "TanStack Table", "AWS"]
+heroImage: "/images/work/logistics-inventory-system.webp"
+ogImage: "/og/og-work-logistics-inventory-system.webp"
+publishedAt: "2025-09-12"
+metaDescription: "How we replaced a 12-spreadsheet logistics workflow with one custom inventory and dispatch system. 18 hours saved per week."
 featured: true
-order: 1
-client: Mid-Atlantic logistics operator (US)
-industry: Logistics
-services:
-  - custom-databases
-  - admin-panels
-stack:
-  - Laravel
-  - Inertia
-  - PostgreSQL
-  - AWS
 ---
 
-A regional logistics operator was running their inventory across twelve shared spreadsheets, three email threads, and one whiteboard. Stock counts drifted weekly. Drivers called dispatch to ask what was on the truck. Two managers spent half of every Friday reconciling numbers.
+## Where they started
 
-We rebuilt the entire workflow into a single Laravel + Inertia web app backed by PostgreSQL. Every warehouse, truck, and SKU lives in one source of truth. Drivers scan barcodes on their phone. Managers see live stock across all locations.
+Twelve linked spreadsheets. Three warehouses. One operations manager doing manual reconciliation every Friday afternoon. Stock counts drifted between warehouses because each location updated their own file. New hires spent two weeks just learning the sheet structure before they could be useful.
 
-## What we did
+## What we built
 
-- Migrated all twelve spreadsheets into a normalized PostgreSQL schema
-- Built a manager-facing admin panel for stock, transfers, and audits
-- Built a mobile-first driver view for scan-and-update from the road
-- Set up automated daily reconciliation reports
-- Hosted the app on AWS with daily encrypted backups
+One web application with role-based access for warehouse staff, dispatchers, and managers. Real-time stock levels across all three warehouses. Barcode-driven inbound and outbound scanning. Dispatch run sheets generated from open orders. A clean audit trail for every stock movement.
 
-## What changed
+## How we built it
 
-- Weekly admin time dropped from 22 hours to 4 hours
-- Stock discrepancy rate fell from 6.3% to under 1%
-- Dispatch calls about truck contents dropped by ~80%
+We started with a two-week discovery to map the existing spreadsheet logic into a normalized PostgreSQL schema. Next.js for the front end with server components for fast initial loads. Prisma for type-safe queries. A small in-house scanner integration so warehouse staff could use the cheap USB barcode readers they already owned.
 
-The team kept their existing process — they just stopped fighting the tools.
+## The outcome
+
+Weekly admin time dropped from roughly 22 hours to under 4. Stock accuracy moved from "trust the sheet" to verified within 0.5%. New warehouse hires now onboard in two days instead of two weeks. The operations manager got her Friday afternoons back.
+
+## What changed for the client
+
+They stopped firefighting and started planning. The system pays for itself every quarter in saved labor alone, before counting the inventory accuracy gains.

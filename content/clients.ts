@@ -1,0 +1,152 @@
+// content/clients.ts
+import type { BillingCycle, PlanId } from "@/content/hostingPackages"
+
+export type PaymentMethod =
+  | "manual_wire"
+  | "manual_paypal"
+  | "paddle"
+  | "lemonsqueezy"
+  | "stripe"
+
+export type SubscriptionStatus = "active" | "paused" | "cancelled" | "pending"
+
+export type InvoiceStatus = "paid" | "pending" | "void"
+
+export interface InvoiceRecord {
+  date: string // ISO
+  amount: number
+  status: InvoiceStatus
+  reference: string
+}
+
+// A term freezes the price the client locked. Renewal creates a NEW term;
+// the old one moves to `history` and keeps its own frozen rate forever.
+export interface TermRecord {
+  plan: PlanId
+  packageName: string
+  billingCycle: BillingCycle
+  monthlyRate: number // the rate THIS client locked for THIS term
+  originalRate: number // the rate the public was paying at the time (for discount %)
+  discountPercent: number
+  termMonths: number
+  startDate: string // ISO
+  endDate: string // ISO
+  nextRenewal: string // ISO
+  setupPaid: number // one-time setup actually charged for this term
+  status: SubscriptionStatus
+  rateVersion: string // e.g. "2026-launch" — your own label, the safety is the frozen number
+}
+
+export interface ClientRecord {
+  id: string
+  token: string // unguessable random string — `openssl rand -hex 16`
+  firstName: string
+  lastName?: string
+  companyName?: string
+  projectName: string
+  email?: string
+  whatsapp?: string // digits only, country code first
+  country?: string
+  paymentMethod: PaymentMethod
+  currentTerm: TermRecord | null // null = hasn't subscribed yet → show selector
+  history: TermRecord[]
+  invoices: InvoiceRecord[]
+  notes?: string // internal only, never rendered
+  createdAt: string
+  updatedAt: string
+}
+
+// ---------------------------------------------------------------------------
+// STATIC CLIENT DATA (now). Migrate to the `clients` collection in MongoDB
+// later by editing /lib/clients.ts only — this file's shape becomes the
+// document shape, so nothing downstream changes.
+//
+// To add a client: copy a block, change the fields, generate a fresh token.
+// ---------------------------------------------------------------------------
+
+export const CLIENTS: readonly ClientRecord[] = [
+  // Example A — a prospect who hasn't subscribed yet. Their page shows the
+  // full reading experience + selector, with contact pre-filled.
+  {
+    id: "client_acme",
+    token: "a3f9c2d18e7b4f60c1d2e3f4a5b6c7d8",
+    firstName: "Daniel",
+    lastName: "Okoro",
+    companyName: "Acme Logistics",
+    projectName: "the dispatch dashboard",
+    email: "daniel@acme.example",
+    whatsapp: "447700900123",
+    country: "United Kingdom",
+    paymentMethod: "manual_wire",
+    currentTerm: null,
+    history: [],
+    invoices: [],
+    notes: "Demo prospect. Pre-fill contact, show selector.",
+    createdAt: "2026-05-20T00:00:00.000Z",
+    updatedAt: "2026-05-20T00:00:00.000Z",
+  },
+
+  // Example B — an active client. Their page shows their current plan,
+  // payment instructions, and invoice history. Note the FROZEN rate in the
+  // term, and a past term in `history` at its own old rate.
+  {
+    id: "client_blueprint",
+    token: "b7e1d4a09f2c3e5d8a6b4c2f1e0d9c8b",
+    firstName: "Simon",
+    companyName: "Blueprint Talent",
+    projectName: "Blueprint",
+    email: "simon@blueprint.example",
+    whatsapp: "12025550181",
+    country: "United States",
+    paymentMethod: "manual_wire",
+    currentTerm: {
+      plan: "biennial",
+      packageName: "Biennial",
+      billingCycle: "biennial",
+      monthlyRate: 50,
+      originalRate: 80,
+      discountPercent: 37,
+      termMonths: 24,
+      startDate: "2026-06-01T00:00:00.000Z",
+      endDate: "2028-06-01T00:00:00.000Z",
+      nextRenewal: "2028-06-01T00:00:00.000Z",
+      setupPaid: 0,
+      status: "active",
+      rateVersion: "2026-launch",
+    },
+    history: [
+      {
+        plan: "annual",
+        packageName: "Annual",
+        billingCycle: "annual",
+        monthlyRate: 60,
+        originalRate: 80,
+        discountPercent: 25,
+        termMonths: 12,
+        startDate: "2025-06-01T00:00:00.000Z",
+        endDate: "2026-06-01T00:00:00.000Z",
+        nextRenewal: "2026-06-01T00:00:00.000Z",
+        setupPaid: 100,
+        status: "cancelled",
+        rateVersion: "2025-intro",
+      },
+    ],
+    invoices: [
+      {
+        date: "2026-06-01T00:00:00.000Z",
+        amount: 1200,
+        status: "paid",
+        reference: "MB-2026-0142",
+      },
+      {
+        date: "2025-06-01T00:00:00.000Z",
+        amount: 820,
+        status: "paid",
+        reference: "MB-2025-0098",
+      },
+    ],
+    notes: "Active biennial. Renewed up from annual; old rate frozen in history.",
+    createdAt: "2025-06-01T00:00:00.000Z",
+    updatedAt: "2026-06-01T00:00:00.000Z",
+  },
+] as const

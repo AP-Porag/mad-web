@@ -23,6 +23,7 @@ export function Header(): React.ReactElement {
         <header
             className="sticky top-0 z-50 bg-background/95 border-b border-border"
             role="banner"
+            suppressHydrationWarning
         >
             <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
                 <Link
