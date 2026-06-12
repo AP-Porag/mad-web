@@ -6,7 +6,7 @@ import { useRef, useState } from "react"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Loader2, Star, Upload, X } from "lucide-react"
-import { useForm } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 
@@ -15,14 +15,13 @@ import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
-    Form,
-    FormControl,
-    FormDescription,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormMessage,
-} from "@/components/ui/form"
+    Field,
+    FieldContent,
+    FieldDescription,
+    FieldError,
+    FieldGroup,
+    FieldLabel,
+} from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
@@ -101,7 +100,14 @@ export function TestimonialForm({
     const fileInputRef = useRef<HTMLInputElement>(null)
     const [logoPreview, setLogoPreview] = useState<string | null>(null)
 
-    const form = useForm<TestimonialValues>({
+    const {
+        register,
+        handleSubmit,
+        watch,
+        setValue,
+        control,
+        formState: { errors, isSubmitting },
+    } = useForm<TestimonialValues>({
         resolver: zodResolver(testimonialSchema),
         defaultValues: {
             firstName: "",
@@ -122,10 +128,10 @@ export function TestimonialForm({
         },
     })
 
-    const attribution = form.watch("attribution")
-    const useLogo = form.watch("useLogo")
-    const rating = form.watch("rating")
-    const testimonialValue = form.watch("testimonial")
+    const attribution = watch("attribution")
+    const useLogo = watch("useLogo")
+    const rating = watch("rating")
+    const testimonialValue = watch("testimonial")
     const showLogoUpload = useLogo && attribution !== "anonymous"
 
     function handleLogoSelect(event: React.ChangeEvent<HTMLInputElement>): void {
@@ -143,14 +149,14 @@ export function TestimonialForm({
         reader.onload = () => {
             const result = typeof reader.result === "string" ? reader.result : null
             setLogoPreview(result)
-            form.setValue("logoDataUrl", result ?? undefined)
+            setValue("logoDataUrl", result ?? undefined)
         }
         reader.readAsDataURL(file)
     }
 
     function clearLogo(): void {
         setLogoPreview(null)
-        form.setValue("logoDataUrl", undefined)
+        setValue("logoDataUrl", undefined)
         if (fileInputRef.current) fileInputRef.current.value = ""
     }
 
@@ -176,95 +182,91 @@ export function TestimonialForm({
     }
 
     return (
-        <Form {...form}>
-            <form
-                onSubmit={form.handleSubmit(onSubmit)}
-                className="space-y-8"
-                noValidate
-            >
+        <form onSubmit={handleSubmit(onSubmit)} noValidate>
+            <FieldGroup className="space-y-8">
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <FormField
-                        control={form.control}
-                        name="firstName"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>First name</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="Jordan" autoComplete="given-name" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    <FormField
-                        control={form.control}
-                        name="lastInitial"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>
-                                    Last initial{" "}
-                                    <span className="font-normal text-muted-foreground">(optional)</span>
-                                </FormLabel>
-                                <FormControl>
-                                    <Input placeholder="M." {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
+                    <Field data-invalid={!!errors.firstName}>
+                        <FieldLabel htmlFor="firstName">First name</FieldLabel>
+                        <Input
+                            id="firstName"
+                            placeholder="Jordan"
+                            autoComplete="given-name"
+                            aria-invalid={!!errors.firstName}
+                            {...register("firstName")}
+                        />
+                        {errors.firstName ? (
+                            <FieldError>{errors.firstName.message}</FieldError>
+                        ) : null}
+                    </Field>
+
+                    <Field data-invalid={!!errors.lastInitial}>
+                        <FieldLabel htmlFor="lastInitial">
+                            Last initial{" "}
+                            <span className="font-normal text-muted-foreground">(optional)</span>
+                        </FieldLabel>
+                        <Input
+                            id="lastInitial"
+                            placeholder="M."
+                            aria-invalid={!!errors.lastInitial}
+                            {...register("lastInitial")}
+                        />
+                        {errors.lastInitial ? (
+                            <FieldError>{errors.lastInitial.message}</FieldError>
+                        ) : null}
+                    </Field>
                 </div>
 
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <FormField
-                        control={form.control}
-                        name="role"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>
-                                    Role or title{" "}
-                                    <span className="font-normal text-muted-foreground">(optional)</span>
-                                </FormLabel>
-                                <FormControl>
-                                    <Input placeholder="Operations Lead" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    <FormField
-                        control={form.control}
-                        name="company"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>
-                                    Company{" "}
-                                    <span className="font-normal text-muted-foreground">(optional)</span>
-                                </FormLabel>
-                                <FormControl>
-                                    <Input placeholder="Northwind Logistics" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
+                    <Field data-invalid={!!errors.role}>
+                        <FieldLabel htmlFor="role">
+                            Role or title{" "}
+                            <span className="font-normal text-muted-foreground">(optional)</span>
+                        </FieldLabel>
+                        <Input
+                            id="role"
+                            placeholder="Operations Lead"
+                            aria-invalid={!!errors.role}
+                            {...register("role")}
+                        />
+                        {errors.role ? <FieldError>{errors.role.message}</FieldError> : null}
+                    </Field>
+
+                    <Field data-invalid={!!errors.company}>
+                        <FieldLabel htmlFor="company">
+                            Company{" "}
+                            <span className="font-normal text-muted-foreground">(optional)</span>
+                        </FieldLabel>
+                        <Input
+                            id="company"
+                            placeholder="Northwind Logistics"
+                            aria-invalid={!!errors.company}
+                            {...register("company")}
+                        />
+                        {errors.company ? (
+                            <FieldError>{errors.company.message}</FieldError>
+                        ) : null}
+                    </Field>
                 </div>
 
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <FormField
-                        control={form.control}
+                    <Controller
+                        control={control}
                         name="industry"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>
+                        render={({ field, fieldState }) => (
+                            <Field data-invalid={!!fieldState.error}>
+                                <FieldLabel htmlFor="industry">
                                     Industry{" "}
-                                    <span className="font-normal text-muted-foreground">(optional)</span>
-                                </FormLabel>
+                                    <span className="font-normal text-muted-foreground">
+                                        (optional)
+                                    </span>
+                                </FieldLabel>
                                 <Select onValueChange={field.onChange} value={field.value}>
-                                    <FormControl>
-                                        <SelectTrigger>
-                                            <SelectValue placeholder="Choose one" />
-                                        </SelectTrigger>
-                                    </FormControl>
+                                    <SelectTrigger
+                                        id="industry"
+                                        aria-invalid={!!fieldState.error}
+                                    >
+                                        <SelectValue placeholder="Choose one" />
+                                    </SelectTrigger>
                                     <SelectContent>
                                         {INDUSTRIES.map((item) => (
                                             <SelectItem key={item} value={item}>
@@ -273,25 +275,28 @@ export function TestimonialForm({
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <FormMessage />
-                            </FormItem>
+                                {fieldState.error ? (
+                                    <FieldError>{fieldState.error.message}</FieldError>
+                                ) : null}
+                            </Field>
                         )}
                     />
-                    <FormField
-                        control={form.control}
+
+                    <Controller
+                        control={control}
                         name="country"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>
+                        render={({ field, fieldState }) => (
+                            <Field data-invalid={!!fieldState.error}>
+                                <FieldLabel htmlFor="country">
                                     Country{" "}
-                                    <span className="font-normal text-muted-foreground">(optional)</span>
-                                </FormLabel>
+                                    <span className="font-normal text-muted-foreground">
+                                        (optional)
+                                    </span>
+                                </FieldLabel>
                                 <Select onValueChange={field.onChange} value={field.value}>
-                                    <FormControl>
-                                        <SelectTrigger>
-                                            <SelectValue placeholder="Choose one" />
-                                        </SelectTrigger>
-                                    </FormControl>
+                                    <SelectTrigger id="country" aria-invalid={!!fieldState.error}>
+                                        <SelectValue placeholder="Choose one" />
+                                    </SelectTrigger>
                                     <SelectContent>
                                         {COUNTRIES.map((item) => (
                                             <SelectItem key={item} value={item}>
@@ -300,27 +305,29 @@ export function TestimonialForm({
                                         ))}
                                     </SelectContent>
                                 </Select>
-                                <FormMessage />
-                            </FormItem>
+                                {fieldState.error ? (
+                                    <FieldError>{fieldState.error.message}</FieldError>
+                                ) : null}
+                            </Field>
                         )}
                     />
                 </div>
 
-                <FormField
-                    control={form.control}
+                <Controller
+                    control={control}
                     name="projectType"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>
+                    render={({ field, fieldState }) => (
+                        <Field data-invalid={!!fieldState.error}>
+                            <FieldLabel htmlFor="projectType">
                                 What did we build?{" "}
-                                <span className="font-normal text-muted-foreground">(optional)</span>
-                            </FormLabel>
+                                <span className="font-normal text-muted-foreground">
+                                    (optional)
+                                </span>
+                            </FieldLabel>
                             <Select onValueChange={field.onChange} value={field.value}>
-                                <FormControl>
-                                    <SelectTrigger>
-                                        <SelectValue placeholder="Choose the closest match" />
-                                    </SelectTrigger>
-                                </FormControl>
+                                <SelectTrigger id="projectType" aria-invalid={!!fieldState.error}>
+                                    <SelectValue placeholder="Choose the closest match" />
+                                </SelectTrigger>
                                 <SelectContent>
                                     {projectTypes.map((item) => (
                                         <SelectItem key={item.value} value={item.value}>
@@ -329,144 +336,158 @@ export function TestimonialForm({
                                     ))}
                                 </SelectContent>
                             </Select>
-                            <FormMessage />
-                        </FormItem>
+                            {fieldState.error ? (
+                                <FieldError>{fieldState.error.message}</FieldError>
+                            ) : null}
+                        </Field>
                     )}
                 />
 
-                <FormField
-                    control={form.control}
-                    name="testimonial"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Your testimonial</FormLabel>
-                            <FormControl>
-                                <Textarea
-                                    rows={5}
-                                    placeholder="What was the problem, what did we build, and what changed afterward?"
-                                    className="resize-y"
-                                    {...field}
-                                />
-                            </FormControl>
-                            <FormDescription className="flex justify-between">
-                                <span>A few honest sentences are perfect.</span>
-                                <span aria-live="polite">{testimonialValue.length}/500</span>
-                            </FormDescription>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
+                <Field data-invalid={!!errors.testimonial}>
+                    <FieldLabel htmlFor="testimonial">Your testimonial</FieldLabel>
+                    <Textarea
+                        id="testimonial"
+                        rows={5}
+                        placeholder="What was the problem, what did we build, and what changed afterward?"
+                        className="resize-y"
+                        aria-invalid={!!errors.testimonial}
+                        aria-describedby="testimonial-hint"
+                        {...register("testimonial")}
+                    />
+                    <FieldDescription
+                        id="testimonial-hint"
+                        className="flex justify-between"
+                    >
+                        <span>A few honest sentences are perfect.</span>
+                        <span aria-live="polite">{testimonialValue.length}/500</span>
+                    </FieldDescription>
+                    {errors.testimonial ? (
+                        <FieldError>{errors.testimonial.message}</FieldError>
+                    ) : null}
+                </Field>
 
-                <FormField
-                    control={form.control}
+                <Controller
+                    control={control}
                     name="rating"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>
-                                Rating{" "}
-                                <span className="font-normal text-muted-foreground">(optional)</span>
-                            </FormLabel>
-                            <FormControl>
-                                <div className="flex items-center gap-1" role="group" aria-label="Star rating">
-                                    {[1, 2, 3, 4, 5].map((value) => (
-                                        <button
-                                            key={value}
-                                            type="button"
-                                            aria-label={`${value} star${value > 1 ? "s" : ""}`}
-                                            aria-pressed={rating >= value}
-                                            onClick={() => field.onChange(rating === value ? 0 : value)}
-                                            className="rounded-md p-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
-                                        >
-                                            <Star
-                                                className={cn(
-                                                    "size-6",
-                                                    rating >= value
-                                                        ? "fill-accent text-accent"
-                                                        : "text-muted-foreground"
-                                                )}
-                                                strokeWidth={1.5}
-                                            />
-                                        </button>
-                                    ))}
-                                </div>
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
+                    render={({ field, fieldState }) => (
+                        <Field data-invalid={!!fieldState.error}>
+                            <FieldLabel asChild>
+                                <span>
+                                    Rating{" "}
+                                    <span className="font-normal text-muted-foreground">
+                                        (optional)
+                                    </span>
+                                </span>
+                            </FieldLabel>
+                            <div
+                                className="flex items-center gap-1"
+                                role="group"
+                                aria-label="Star rating"
+                            >
+                                {[1, 2, 3, 4, 5].map((value) => (
+                                    <button
+                                        key={value}
+                                        type="button"
+                                        aria-label={`${value} star${value > 1 ? "s" : ""}`}
+                                        aria-pressed={rating >= value}
+                                        onClick={() => field.onChange(rating === value ? 0 : value)}
+                                        className="rounded-md p-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                                    >
+                                        <Star
+                                            className={cn(
+                                                "size-6",
+                                                rating >= value
+                                                    ? "fill-accent text-accent"
+                                                    : "text-muted-foreground"
+                                            )}
+                                            strokeWidth={1.5}
+                                        />
+                                    </button>
+                                ))}
+                            </div>
+                            {fieldState.error ? (
+                                <FieldError>{fieldState.error.message}</FieldError>
+                            ) : null}
+                        </Field>
                     )}
                 />
 
-                <FormField
-                    control={form.control}
+                <Controller
+                    control={control}
                     name="attribution"
-                    render={({ field }) => (
-                        <FormItem className="space-y-3">
-                            <FormLabel>How should we attribute this?</FormLabel>
-                            <FormControl>
-                                <RadioGroup
-                                    onValueChange={field.onChange}
-                                    value={field.value}
-                                    className="flex flex-col gap-3"
-                                >
-                                    <Label className="flex cursor-pointer items-center gap-3 rounded-lg border border-border bg-card p-3 font-normal">
-                                        <RadioGroupItem value="initial" />
-                                        First name + last initial only
-                                    </Label>
-                                    <Label className="flex cursor-pointer items-center gap-3 rounded-lg border border-border bg-card p-3 font-normal">
-                                        <RadioGroupItem value="full" />
-                                        Full name
-                                    </Label>
-                                    <Label className="flex cursor-pointer items-center gap-3 rounded-lg border border-border bg-card p-3 font-normal">
-                                        <RadioGroupItem value="anonymous" />
-                                        Anonymous
-                                    </Label>
-                                </RadioGroup>
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
+                    render={({ field, fieldState }) => (
+                        <Field data-invalid={!!fieldState.error}>
+                            <FieldLabel asChild>
+                                <span>How should we attribute this?</span>
+                            </FieldLabel>
+                            <RadioGroup
+                                onValueChange={field.onChange}
+                                value={field.value}
+                                className="flex flex-col gap-3"
+                            >
+                                <Label className="flex cursor-pointer items-center gap-3 rounded-lg border border-border bg-card p-3 font-normal">
+                                    <RadioGroupItem value="initial" />
+                                    First name + last initial only
+                                </Label>
+                                <Label className="flex cursor-pointer items-center gap-3 rounded-lg border border-border bg-card p-3 font-normal">
+                                    <RadioGroupItem value="full" />
+                                    Full name
+                                </Label>
+                                <Label className="flex cursor-pointer items-center gap-3 rounded-lg border border-border bg-card p-3 font-normal">
+                                    <RadioGroupItem value="anonymous" />
+                                    Anonymous
+                                </Label>
+                            </RadioGroup>
+                            {fieldState.error ? (
+                                <FieldError>{fieldState.error.message}</FieldError>
+                            ) : null}
+                        </Field>
                     )}
                 />
 
                 {attribution === "full" ? (
-                    <FormField
-                        control={form.control}
-                        name="fullName"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Full name to display</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="Jordan Mitchell" autoComplete="name" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
+                    <Field data-invalid={!!errors.fullName}>
+                        <FieldLabel htmlFor="fullName">Full name to display</FieldLabel>
+                        <Input
+                            id="fullName"
+                            placeholder="Jordan Mitchell"
+                            autoComplete="name"
+                            aria-invalid={!!errors.fullName}
+                            {...register("fullName")}
+                        />
+                        {errors.fullName ? (
+                            <FieldError>{errors.fullName.message}</FieldError>
+                        ) : null}
+                    </Field>
                 ) : null}
 
                 {attribution !== "anonymous" ? (
-                    <FormField
-                        control={form.control}
+                    <Controller
+                        control={control}
                         name="useLogo"
                         render={({ field }) => (
-                            <FormItem className="flex flex-row items-start gap-3 rounded-lg border border-border bg-card p-4">
-                                <FormControl>
-                                    <Checkbox
-                                        checked={field.value}
-                                        onCheckedChange={(checked) => {
-                                            const next = checked === true
-                                            field.onChange(next)
-                                            if (!next) clearLogo()
-                                        }}
-                                    />
-                                </FormControl>
-                                <div className="space-y-1 leading-none">
-                                    <FormLabel className="font-normal">
+                            <Field
+                                orientation="horizontal"
+                                className="items-start rounded-lg border border-border bg-card p-4"
+                            >
+                                <Checkbox
+                                    id="useLogo"
+                                    checked={field.value}
+                                    onCheckedChange={(checked) => {
+                                        const next = checked === true
+                                        field.onChange(next)
+                                        if (!next) clearLogo()
+                                    }}
+                                />
+                                <FieldContent>
+                                    <FieldLabel htmlFor="useLogo" className="font-normal">
                                         May we use your company logo?
-                                    </FormLabel>
-                                    <FormDescription>
+                                    </FieldLabel>
+                                    <FieldDescription>
                                         Only shown alongside your testimonial. Optional.
-                                    </FormDescription>
-                                </div>
-                            </FormItem>
+                                    </FieldDescription>
+                                </FieldContent>
+                            </Field>
                         )}
                     />
                 ) : null}
@@ -514,57 +535,58 @@ export function TestimonialForm({
                     </div>
                 ) : null}
 
-                <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel>Email</FormLabel>
-                            <FormControl>
-                                <Input
-                                    type="email"
-                                    placeholder="you@company.com"
-                                    autoComplete="email"
-                                    {...field}
-                                />
-                            </FormControl>
-                            <FormDescription>
-                                For verification only. Never displayed publicly.
-                            </FormDescription>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
+                <Field data-invalid={!!errors.email}>
+                    <FieldLabel htmlFor="email">Email</FieldLabel>
+                    <Input
+                        id="email"
+                        type="email"
+                        placeholder="you@company.com"
+                        autoComplete="email"
+                        aria-invalid={!!errors.email}
+                        aria-describedby="email-hint"
+                        {...register("email")}
+                    />
+                    <FieldDescription id="email-hint">
+                        For verification only. Never displayed publicly.
+                    </FieldDescription>
+                    {errors.email ? <FieldError>{errors.email.message}</FieldError> : null}
+                </Field>
 
-                <FormField
-                    control={form.control}
+                <Controller
+                    control={control}
                     name="consent"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-row items-start gap-3 rounded-lg border border-border bg-card p-4">
-                            <FormControl>
-                                <Checkbox
-                                    checked={field.value}
-                                    onCheckedChange={(checked) => field.onChange(checked === true)}
-                                />
-                            </FormControl>
-                            <div className="space-y-1 leading-none">
-                                <FormLabel className="font-normal">
-                                    I&apos;m okay with Mad Brain using this testimonial on their website
-                                    and marketing materials.
-                                </FormLabel>
-                                <FormMessage />
-                            </div>
-                        </FormItem>
+                    render={({ field, fieldState }) => (
+                        <Field
+                            orientation="horizontal"
+                            data-invalid={!!fieldState.error}
+                            className="items-start rounded-lg border border-border bg-card p-4"
+                        >
+                            <Checkbox
+                                id="consent"
+                                checked={field.value === true}
+                                onCheckedChange={(checked) => field.onChange(checked === true)}
+                                aria-invalid={!!fieldState.error}
+                            />
+                            <FieldContent>
+                                <FieldLabel htmlFor="consent" className="font-normal">
+                                    I&apos;m okay with Mad Brain using this testimonial on their
+                                    website and marketing materials.
+                                </FieldLabel>
+                                {fieldState.error ? (
+                                    <FieldError>{fieldState.error.message}</FieldError>
+                                ) : null}
+                            </FieldContent>
+                        </Field>
                     )}
                 />
 
                 <Button
                     type="submit"
                     size="lg"
-                    disabled={form.formState.isSubmitting}
+                    disabled={isSubmitting}
                     className="w-full sm:w-auto"
                 >
-                    {form.formState.isSubmitting ? (
+                    {isSubmitting ? (
                         <>
                             <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
                             Sending
@@ -573,7 +595,7 @@ export function TestimonialForm({
                         "Share it →"
                     )}
                 </Button>
-            </form>
-        </Form>
+            </FieldGroup>
+        </form>
     )
 }

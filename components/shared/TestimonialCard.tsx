@@ -3,7 +3,7 @@ import Image from "next/image"
 
 import { Quote, Star } from "lucide-react"
 
-import { SERVICES } from "@/content/services"
+import { services as SERVICES } from "@/content/services"
 import { type Testimonial } from "@/lib/mongodb"
 import { cn } from "@/lib/utils"
 

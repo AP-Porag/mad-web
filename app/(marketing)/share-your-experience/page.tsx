@@ -1,7 +1,7 @@
 // app/(marketing)/share-your-experience/page.tsx
 import type { Metadata } from "next"
 
-import { SERVICES } from "@/content/services"
+import { services } from "@/content/services"
 import { buildMetadata } from "@/lib/seo"
 
 import { TestimonialForm } from "@/components/testimonial/TestimonialForm"
@@ -16,7 +16,7 @@ export function generateMetadata(): Metadata {
     })
 }
 
-const PROJECT_TYPES: { value: string; label: string }[] = SERVICES.map((s) => ({
+const PROJECT_TYPES: { value: string; label: string }[] = services.map((s) => ({
     value: s.slug,
     label: s.title,
 }))
