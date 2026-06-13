@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react"
 
 import { BeliefsGrid } from "@/components/about/BeliefsGrid"
 import { FounderSection } from "@/components/about/FounderSection"
+import { CoFounderSection } from "@/components/about/CoFounderSection"
 import { TeamGrid } from "@/components/about/TeamGrid"
 import { WorldMap } from "@/components/about/WorldMap"
 import { JsonLd } from "@/components/shared/JsonLd"
@@ -182,6 +183,9 @@ export default function AboutPage(): React.JSX.Element {
             {/* FOUNDER */}
             <FounderSection />
 
+            {/* CO FOUNDER */}
+            <CoFounderSection />
+
             {/* TEAM (renders only if non-founder members exist) */}
             <TeamGrid />
 
@@ -238,18 +242,8 @@ export default function AboutPage(): React.JSX.Element {
                                 </p>
                             </div>
                         </div>
-                        <div className="rounded-xl border border-border bg-card p-6 sm:p-8">
+                        <div className="rounded-xl border border-border bg-card p-5 sm:p-6">
                             <WorldMap />
-                            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                                <span className="inline-flex items-center gap-2">
-                                    <span className="inline-block h-2.5 w-2.5 rounded-full bg-accent" />
-                                    Home base
-                                </span>
-                                <span className="inline-flex items-center gap-2">
-                                    <span className="inline-block h-2.5 w-2.5 rounded-full bg-foreground" />
-                                    Active clients
-                                </span>
-                            </div>
                         </div>
                     </div>
                 </div>
