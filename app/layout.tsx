@@ -84,7 +84,7 @@ export const metadata: Metadata = {
     title: "Mad Brain — Custom software development studio",
     description:
       "Custom databases, dashboards, and SaaS products built by senior developers.",
-    images: ["/og/og-default.webp"],
+    images: [`${SITE.url}/og/og-home.webp`],
   },
   alternates: {
     canonical: SITE.url,
