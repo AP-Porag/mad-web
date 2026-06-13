@@ -168,3 +168,22 @@ export function getBlogPostBySlug(slug: string): BlogPost | null {
   const posts = getAllBlogPosts()
   return posts.find((p) => p.slug === slug) ?? null
 }
+
+export async function getBlogSlugs(): Promise<string[]> {
+  const posts = await getAllBlogPosts()
+  return posts.map((p) => p.slug)
+}
+
+export async function getRelatedBlogPosts(
+    slug: string,
+    limit = 3,
+) {
+  const posts = await getAllBlogPosts()
+  const current = posts.find((p) => p.slug === slug)
+  return posts
+      .filter((p) => p.slug !== slug)
+      .sort((a, b) =>
+          a.category === current?.category ? -1 : b.category === current?.category ? 1 : 0,
+      )
+      .slice(0, limit)
+}

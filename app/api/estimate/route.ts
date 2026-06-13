@@ -80,9 +80,11 @@ export async function POST(request: Request): Promise<NextResponse> {
   const token = nanoid(16)
   const partialFailures: string[] = []
 
-  const dbWrite = getEstimatesCollection()
+  const estimatesCollection = await getEstimatesCollection()
+  const dbWrite = estimatesCollection
     .insertOne({
       token,
+      service: parsed.answers.service,
       email: parsed.email,
       answers,
       estimate,
@@ -113,11 +115,13 @@ export async function POST(request: Request): Promise<NextResponse> {
   })
 
   const notify = dispatchNotification("newEstimate", {
+    title: "💰 New Estimate Request",
+    summary: `${answers.service} — ${range}`,
     email: parsed.email,
     service: answers.service,
     range,
     timeline: `${estimate.timelineWeeksLow}–${estimate.timelineWeeksHigh} weeks`,
-    description: answers.description,
+    details: answers.description,
     token,
   }).catch((error: unknown) => {
     partialFailures.push("telegram")

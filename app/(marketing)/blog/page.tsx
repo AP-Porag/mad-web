@@ -72,12 +72,12 @@ export default async function BlogIndexPage({ searchParams }: BlogPageProps) {
     const activeCategory = category && CATEGORY_LABELS[category] ? category : undefined
 
     const filtered = activeCategory
-        ? allPosts.filter((post) => post.frontmatter.category === activeCategory)
+        ? allPosts.filter((post) => (post as any).frontmatter?.category === activeCategory)
         : allPosts
 
     const counts = new Map<string, number>()
     for (const post of allPosts) {
-        const slug = post.frontmatter.category
+        const slug = (post as any).frontmatter?.category
         counts.set(slug, (counts.get(slug) ?? 0) + 1)
     }
     const chips: CategoryChip[] = Object.entries(CATEGORY_LABELS)
@@ -103,12 +103,12 @@ export default async function BlogIndexPage({ searchParams }: BlogPageProps) {
             : undefined,
         hasPart: filtered.slice(0, 24).map((post) => ({
             "@type": "BlogPosting",
-            headline: post.frontmatter.title,
+            headline: (post as any).frontmatter?.title,
             url: `${SITE.url}/blog/${post.slug}`,
-            datePublished: post.frontmatter.publishedAt,
-            dateModified: post.frontmatter.updatedAt ?? post.frontmatter.publishedAt,
-            image: post.frontmatter.coverImage,
-            description: post.frontmatter.description,
+            datePublished: (post as any).frontmatter?.publishedAt,
+            dateModified: (post as any).frontmatter?.updatedAt ?? (post as any).frontmatter?.publishedAt,
+            image: (post as any).frontmatter?.coverImage,
+            description: (post as any).frontmatter?.description,
         })),
     }
 
@@ -119,9 +119,9 @@ export default async function BlogIndexPage({ searchParams }: BlogPageProps) {
 
     return (
         <>
-            <JsonLd data={buildOrganizationJsonLd()} />
-            <JsonLd data={breadcrumbJsonLd} />
-            <JsonLd data={collectionJsonLd} />
+            <JsonLd id="organization" data={buildOrganizationJsonLd()} />
+            <JsonLd id="organization" data={breadcrumbJsonLd} />
+            <JsonLd id="organization" data={collectionJsonLd} />
 
             <main className="bg-background">
                 <section className="border-b border-border">
@@ -164,14 +164,14 @@ export default async function BlogIndexPage({ searchParams }: BlogPageProps) {
                                 <BlogCard
                                     key={post.slug}
                                     href={`/blog/${post.slug}`}
-                                    title={post.frontmatter.title}
-                                    description={post.frontmatter.description}
+                                    title={(post as any).frontmatter?.title}
+                                    description={(post as any).frontmatter?.description}
                                     categoryLabel={
-                                        CATEGORY_LABELS[post.frontmatter.category] ?? "Insights"
+                                        CATEGORY_LABELS[(post as any).frontmatter?.category] ?? "Insights"
                                     }
-                                    coverImage={post.frontmatter.coverImage}
-                                    publishedAt={post.frontmatter.publishedAt}
-                                    readingMinutes={post.readingTime.minutes}
+                                    coverImage={(post as any).frontmatter?.coverImage}
+                                    publishedAt={(post as any).frontmatter?.publishedAt}
+                                    readingMinutes={(post as any).readingTime?.minutes}
                                     priority={index < 3}
                                 />
                             ))}

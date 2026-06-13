@@ -20,7 +20,7 @@ export type NotificationTargets = {
 }
 
 export const NOTIFICATION_TARGETS: NotificationTargets = {
-    emails: ["hello@madbrain.dev"],
+    emails: ["asrafporag@gmail.com"],
     telegramGroupChatId: process.env.TELEGRAM_GROUP_CHAT_ID,
     routes: {
         booking: { emails: "all", telegram: "group" },

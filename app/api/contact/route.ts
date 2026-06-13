@@ -82,7 +82,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     name: data.name.trim(),
     email: data.email.trim().toLowerCase(),
     company,
-    description: data.description.trim(),
+    message: data.description.trim(),
     budget: data.budget,
     timeline: data.timeline,
     source: "contact_form" as const,
@@ -116,7 +116,7 @@ export async function POST(request: Request): Promise<NextResponse> {
         ...(company ? { Company: company } : {}),
         Budget: submission.budget,
         Timeline: submission.timeline,
-        Description: submission.description,
+        Description: submission.message,
       },
     }),
   ])

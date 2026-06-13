@@ -31,7 +31,7 @@ export default function ProjectCostEstimatorPage(): React.JSX.Element {
     const webAppJsonLd = buildWebApplicationJsonLd({
         name: tool.title,
         description: tool.metaDescription,
-        url,
+        slug: tool.slug,
     })
 
     const breadcrumbJsonLd = buildBreadcrumbJsonLd([

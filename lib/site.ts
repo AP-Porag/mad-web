@@ -28,7 +28,7 @@ export const SITE: SiteConfig = {
         "Mad Brain is a focused software studio building custom databases, dashboards, SaaS MVPs, and AI integrations for growing businesses.",
     tagline: "Custom software for growing businesses.",
     ogImage: "/og/oghome.webp",
-    founder: "[FOUNDER_FULL_NAME]",
+    founder: "Asraf Porag",
     founderRole: "Founder & Lead Engineer",
     email: "hello@madbrain.dev",
     social: {
@@ -50,6 +50,8 @@ export const SITE: SiteConfig = {
     defaultLocale: "en_US",
     currency: "USD",
 }
+
+export const SITE_ID = "madbrain-dev"
 
 // lib/site.ts
 

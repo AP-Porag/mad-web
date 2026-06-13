@@ -4,9 +4,10 @@ import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
 import type { CaseStudyFrontmatter } from "@/components/home/CaseStudyTeaser"
+import {WorkStudyFrontmatter} from "@/lib/work-taxonomy";
 
 type CaseStudyCardProps = {
-    study: CaseStudyFrontmatter
+    study: CaseStudyFrontmatter | WorkStudyFrontmatter
 }
 
 export function CaseStudyCard({ study }: CaseStudyCardProps): React.JSX.Element {

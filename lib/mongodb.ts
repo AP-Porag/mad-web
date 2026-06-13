@@ -2,6 +2,7 @@
 import { MongoClient, type Collection, type Db, type Document } from "mongodb"
 
 import { isConfigured } from "@/lib/env"
+import { SITE_ID } from "@/lib/site"
 
 const DB_NAME = "brain"
 
@@ -21,6 +22,9 @@ export type Estimate = {
     token: string
     email: string
     service: string
+    source: string
+    sessionId?: string | null
+    ip: string
     answers: Record<string, unknown>
     estimate: {
         priceLow: number
@@ -28,8 +32,8 @@ export type Estimate = {
         timelineWeeksLow: number
         timelineWeeksHigh: number
     }
-    status: "new" | "viewed" | "responded" | "booked" | "closed"
-    intentClicks: Array<{ action: string; clickedAt: Date }>
+    status: "new" | "viewed" | "responded" | "booked" | "closed" | "interested" | "adjusting" | "not_now"
+    intentClicks: Array<{ action: string; clickedAt: Date, ip: string, userAgent: string }>
     createdAt: Date
 }
 
@@ -39,8 +43,9 @@ export type Booking = {
     email: string
     name: string
     company?: string
-    topic: string
-    scheduledAt: Date
+    discussion: string
+    slotStart: Date
+    slotEnd: Date
     durationMinutes: number
     timezone: string
     notes?: string
@@ -286,6 +291,67 @@ function createNoOpCollection<T extends Document>(
     } as CollectionLike<T>
 }
 
+// async function getOrShim<T extends Document>(
+//     collectionName: string,
+// ): Promise<CollectionLike<T>> {
+//     const db = await getDb()
+//     if (!db) {
+//         return createNoOpCollection<T>(collectionName)
+//     }
+//     return db.collection<T>(collectionName) as unknown as CollectionLike<T>
+// }
+
+
+function wrapCollectionWithSiteId<T extends Record<string, any>>(
+    collection: Collection<T>
+): CollectionLike<T> {
+    return {
+        // Automatically inject siteId on creation
+        insertOne: async (doc: any, options?: any) => {
+            const documentWithSite = {
+                ...doc,
+                siteId: SITE_ID,
+                createdAt: doc.createdAt || new Date()
+            };
+            return collection.insertOne(documentWithSite, options);
+        },
+
+        // Automatically scope queries to this site
+        findOne: async (filter: any, options?: any) => {
+            const scopedFilter = { siteId: SITE_ID, ...filter };
+            return collection.findOne(scopedFilter, options);
+        },
+
+        find: (filter: any, options?: any) => {
+            const scopedFilter = { siteId: SITE_ID, ...filter };
+            return collection.find(scopedFilter, options);
+        },
+
+        updateOne: async (filter: any, update: any, options?: any) => {
+            const scopedFilter = { siteId: SITE_ID, ...filter };
+            // If it's an upsert operation, ensure siteId is pushed to the document
+            if (options?.upsert && update.$set) {
+                update.$set = { ...update.$set, siteId: SITE_ID };
+            }
+            return collection.updateOne(scopedFilter, update, options);
+        },
+
+        deleteOne: async (filter: any, options?: any) => {
+            const scopedFilter = { siteId: SITE_ID, ...filter };
+            return collection.deleteOne(scopedFilter, options);
+        },
+
+        countDocuments: async (filter: any, options?: any) => {
+            const scopedFilter = { siteId: SITE_ID, ...filter };
+            return collection.countDocuments(scopedFilter, options);
+        },
+
+        createIndex: async (key: any, options?: any) => {
+            return collection.createIndex(key, options);
+        }
+    } as unknown as CollectionLike<T>;
+}
+
 async function getOrShim<T extends Document>(
     collectionName: string,
 ): Promise<CollectionLike<T>> {
@@ -293,7 +359,9 @@ async function getOrShim<T extends Document>(
     if (!db) {
         return createNoOpCollection<T>(collectionName)
     }
-    return db.collection<T>(collectionName) as unknown as CollectionLike<T>
+    const nativeCollection = db.collection<T>(collectionName);
+    // Wrap it right here so every query/mutation inherits the scope automatically
+    return wrapCollectionWithSiteId(nativeCollection as any) as unknown as CollectionLike<T>;
 }
 
 export async function getLeadsCollection(): Promise<CollectionLike<Lead>> {

@@ -5,12 +5,14 @@ import { z } from "zod"
 import { createChatSession } from "@/lib/chat"
 import { dispatchNotification } from "@/lib/notifications"
 import { SITE } from "@/lib/site"
+import { ALYSSA_FROM } from "@/lib/email"
 
 const startSchema = z.object({
   sessionId: z.string().min(8).max(64),
   visitorId: z.string().min(4).max(64),
   page: z.string().min(1).max(512),
   referrer: z.string().max(512).optional().default("direct"),
+    timezone: z.string().max(64).optional(),
   greeting: z.string().min(1).max(2000),
   message: z.string().min(1).max(2000),
 })
@@ -54,19 +56,24 @@ export async function POST(request: Request): Promise<NextResponse> {
   const parsed = startSchema.safeParse(raw)
   if (!parsed.success) {
     return NextResponse.json(
-      { ok: false, error: "validation_failed", issues: parsed.error.flatten() },
-      { status: 400 },
+        { ok: false, error: "validation_failed", issues: parsed.error.flatten() },
+        { status: 400 },
     )
   }
 
   const data = parsed.data
-  const now = new Date().toISOString()
+  const now = new Date();
   const messages = [
     { from: "alyssa" as const, body: data.greeting, at: now },
     { from: "user" as const, body: data.message, at: now },
   ]
 
+  // Silent geo capture from Vercel edge headers (no visitor friction).
+  const country = request.headers.get("x-vercel-ip-country") ?? undefined
+  const city = request.headers.get("x-vercel-ip-city") ?? undefined
+
   const path = data.page.startsWith("/") ? data.page : `/${data.page}`
+  const pageLabel = data.page === "/" ? "the homepage" : data.page
   const partialFailures: string[] = []
 
   const [dbResult, notifyResult] = await Promise.allSettled([
@@ -74,16 +81,21 @@ export async function POST(request: Request): Promise<NextResponse> {
       sessionId: data.sessionId,
       visitorId: data.visitorId,
       source: { page: data.page, referrer: data.referrer },
+        geo:
+            country || city || data.timezone
+                ? { country, city, timezone: data.timezone }
+                : undefined,
       messages,
     }),
     dispatchNotification("chatStarted", {
-      title: "New chat started",
-      summary: `A visitor opened a chat from ${data.page}.`,
+      title: "New chat",
+      summary: `Visitor opened a chat from ${pageLabel} — Page: ${data.page}`,
+      from: ALYSSA_FROM,
       details: {
-        Page: data.page,
         "First message": data.message,
-        Visitor: data.visitorId,
         Referrer: data.referrer,
+        ...(country ? { Country: country } : {}),
+        ...(city ? { City: decodeURIComponent(city) } : {}),
       },
       link: `${SITE.url}${path}`,
     }),
@@ -98,9 +110,8 @@ export async function POST(request: Request): Promise<NextResponse> {
     console.error("[chat/start] notification dispatch failed:", notifyResult.reason)
   }
 
-  // The visitor always sees success for a valid submission.
   return NextResponse.json(
-    { ok: true, sessionId: data.sessionId, partialFailures },
-    { status: 200 },
+      { ok: true, sessionId: data.sessionId, partialFailures },
+      { status: 200 },
   )
 }

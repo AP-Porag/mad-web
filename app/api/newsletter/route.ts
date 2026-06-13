@@ -22,6 +22,8 @@ type NewsletterDocument = {
   createdAt: Date
   source: string
   consent: boolean
+  subscribedAt: Date
+  unsubscribedAt?: Date
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -48,12 +50,13 @@ export async function POST(request: Request): Promise<NextResponse> {
     createdAt: new Date(),
     source: parsed.data.source,
     consent: parsed.data.consent,
+    subscribedAt: new Date(),
   }
 
   const partialFailures: string[] = []
 
   try {
-    const collection = getNewsletterCollection()
+    const collection = await getNewsletterCollection()
     await collection.insertOne(document)
   } catch (error) {
     partialFailures.push("mongodb")

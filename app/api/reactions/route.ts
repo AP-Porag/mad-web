@@ -56,7 +56,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   const partialFailures: string[] = []
 
   try {
-    const collection = getReactionsCollection()
+    const collection = await getReactionsCollection()
 
     if (parsed.feedback) {
       // Follow-up text: attach to the existing reaction for this session + page.

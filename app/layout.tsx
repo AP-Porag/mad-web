@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   description:
     "Custom databases, dashboards, and SaaS products built by senior developers. A focused studio. 100+ projects across 15+ countries.",
   applicationName: "Mad Brain",
-  authors: [{ name: SITE.founder.name }],
+  authors: [{ name: SITE.founder }],
   creator: "Mad Brain",
   publisher: "Mad Brain",
   keywords: [

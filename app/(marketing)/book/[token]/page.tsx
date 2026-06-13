@@ -24,7 +24,7 @@ type TokenPageProps = {
 async function findEstimate(token: string): Promise<EstimateRecord | null> {
     if (!isDbConfigured()) return null
     try {
-        const estimates = getEstimatesCollection()
+        const estimates = await getEstimatesCollection()
         const doc = (await estimates.findOne({ token })) as EstimateRecord | null
         return doc
     } catch (err) {

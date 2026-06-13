@@ -132,7 +132,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
 
     return (
         <>
-            <JsonLd data={[breadcrumbJsonLd, creativeWorkJsonLd, organizationJsonLd]} />
+            <JsonLd id="work-breadcrumb" data={[breadcrumbJsonLd, creativeWorkJsonLd, organizationJsonLd]} />
 
             <main className="pb-20 sm:pb-28">
                 {/* 1. Breadcrumb */}
@@ -229,7 +229,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
                             <MetaStat
                                 icon={<TrendingUp className="h-4 w-4" strokeWidth={1.5} aria-hidden />}
                                 label="Outcome"
-                                value={study.primaryMetric ?? study.outcome}
+                                value={(study as any).primaryMetric ?? study.outcome}
                             />
                         </dl>
                     </div>
@@ -245,7 +245,7 @@ export default async function CaseStudyPage({ params }: PageProps) {
                             <Image
                                 src={study.heroImage}
                                 alt={
-                                    study.heroImageAlt ??
+                                    (study as any).heroImageAlt ??
                                     `${study.title} — primary interface screenshot`
                                 }
                                 width={1920}

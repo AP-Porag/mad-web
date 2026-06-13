@@ -7,10 +7,10 @@ import Script from "next/script"
 
 import { useConsent } from "@/components/consent/ConsentProvider"
 
-const GA_ID = process.env.NEXT_PUBLIC_GA_ID
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID  // ← Fixed typo: NEXI → NEXT
 
 export function GoogleAnalytics(): React.JSX.Element | null {
-    const { accepted } = useConsent()
+    const { accepted } = useConsent()  // ✅ Now works because you added 'accepted' to context
 
     // Graceful degradation: no env var → no script, no errors.
     if (!GA_ID || GA_ID.trim().length === 0) return null
@@ -26,11 +26,11 @@ export function GoogleAnalytics(): React.JSX.Element | null {
             />
             <Script id="ga4-init" strategy="afterInteractive">
                 {`
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', '${GA_ID}', { anonymize_ip: true });
-        `}
+                    window.dataLayer = window.dataLayer || [];
+                    function gtag(){dataLayer.push(arguments);}
+                    gtag('js', new Date());
+                    gtag('config', '${GA_ID}', { anonymize_ip: true });
+                `}
             </Script>
         </>
     )

@@ -12,6 +12,7 @@ export type WorkCategory =
 
 export type WorkStudyFrontmatter = {
   title: string
+  image: string
   slug: string
   category: WorkCategory
   client?: string

@@ -41,7 +41,7 @@ export function ResultReveal({ result, token, serviceTitle }: ResultRevealProps)
     const proposalBody = encodeURIComponent(
         `Hi Mad Brain,\n\nI used the estimator for a ${serviceTitle} project and got a range of ${formatPrice(result.priceLow)}–${formatPrice(result.priceHigh)}.\n\nI'd like a written proposal. Here's a bit more about what I'm building:\n\n`,
     )
-    const mailto = `mailto:${SITE.contactEmail}?subject=${proposalSubject}&body=${proposalBody}`
+    const mailto = `mailto:${SITE.email}?subject=${proposalSubject}&body=${proposalBody}`
     const bookHref = token ? `/book?from=${token}` : "/book"
 
     return (

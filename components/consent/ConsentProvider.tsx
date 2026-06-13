@@ -1,7 +1,6 @@
-// /components/consent/ConsentProvider.tsx
 'use client'
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, useContext, type ReactNode } from 'react'
 
 import {
     ConsentContext,
@@ -18,10 +17,8 @@ type ConsentProviderProps = {
 }
 
 export function ConsentProvider({ children }: ConsentProviderProps) {
-    // SSR-safe initial state: unhydrated, no consent.
     const [state, setState] = useState<ConsentState>(DEFAULT_CONSENT_STATE)
 
-    // Hydrate from storage on mount.
     useEffect(() => {
         const stored = readConsentFromStorage()
         if (stored) {
@@ -78,9 +75,24 @@ export function ConsentProvider({ children }: ConsentProviderProps) {
     }, [])
 
     const value = useMemo(
-        () => ({ state, acceptAll, declineAll, save, reset }),
+        () => ({
+            state,
+            accepted: state.analytics,
+            acceptAll,
+            declineAll,
+            save,
+            reset
+        }),
         [state, acceptAll, declineAll, save, reset]
     )
 
     return <ConsentContext.Provider value={value}>{children}</ConsentContext.Provider>
+}
+
+export function useConsent() {
+    const context = useContext(ConsentContext)
+    if (!context) {
+        throw new Error("useConsent must be used within a ConsentProvider")
+    }
+    return context
 }

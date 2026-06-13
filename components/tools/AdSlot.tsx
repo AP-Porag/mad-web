@@ -57,14 +57,14 @@ declare global {
 
 export function AdSlot({ size, position, slotId, className }: AdSlotProps): React.JSX.Element | null {
     const pathname = usePathname()
-    const { decision } = useConsent()
+    const { accepted } = useConsent()
     const insRef = useRef<HTMLModElement | null>(null)
     const pushed = useRef(false)
 
     const config = SIZE_MAP[size]
     const onToolsPath = pathname?.startsWith("/tools/") ?? false
     const adsenseReady = isConfigured(ADSENSE_CLIENT) && onToolsPath
-    const showRealAd = adsenseReady && slotId !== undefined && decision === "accepted"
+    const showRealAd = adsenseReady && slotId !== undefined && accepted
 
     useEffect(() => {
         if (!showRealAd || pushed.current || !insRef.current) return

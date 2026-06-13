@@ -11,8 +11,8 @@ export type Slot = {
 }
 
 export type BookingDoc = {
-  slotStart: string
-  slotEnd: string
+  slotStart: Date
+  slotEnd: Date
   timezone: string
   durationMinutes: number
   name: string
@@ -22,7 +22,7 @@ export type BookingDoc = {
   discussion: string
   source: "direct" | "estimator_email" | "contact_form"
   estimateId?: string
-  status: "confirmed" | "cancelled" | "completed" | "noshow"
+  status: "confirmed" | "cancelled" | "completed" | "no-show"
   meetingLink: string
   icsAttached: boolean
   confirmationToken: string

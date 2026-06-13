@@ -1,14 +1,14 @@
 // app/api/intent/[token]/route.ts
 import { NextResponse } from "next/server"
 
-import { getEstimatesCollection } from "@/lib/mongodb"
+import {Estimate, getEstimatesCollection} from "@/lib/mongodb"
 import { dispatchNotification } from "@/lib/notifications"
 import { formatPrice } from "@/lib/estimator"
 import { SITE } from "@/lib/site"
 
 type Action = "interested" | "adjust" | "later"
 
-const STATUS_BY_ACTION: Record<Action, string> = {
+const STATUS_BY_ACTION: Record<Action, Estimate['status']> = {
   interested: "interested",
   adjust: "adjusting",
   later: "not_now",
@@ -40,7 +40,7 @@ export async function GET(
   }
 
   try {
-    const collection = getEstimatesCollection()
+    const collection = await getEstimatesCollection()
     const estimate = await collection.findOne({ token })
 
     await collection.updateOne(
@@ -50,7 +50,7 @@ export async function GET(
         $push: {
           intentClicks: {
             action,
-            at: new Date().toISOString(),
+            clickedAt: new Date(),
             ip: getClientIp(request),
             userAgent: request.headers.get("user-agent") ?? "unknown",
           },
@@ -65,6 +65,8 @@ export async function GET(
           : "unknown"
       await dispatchNotification("intentClick", {
         token,
+        title: `Intent: ${action}`,
+        summary: `${estimate.email ?? "unknown"} clicked ${action}`,
         email: estimate.email ?? "unknown",
         action,
         service: estimate.answers?.service ?? "unknown",

@@ -21,7 +21,7 @@ export default async function AdjustScopePage({ searchParams }: AdjustPageProps)
     const body = encodeURIComponent(
         `Hi Mad Brain,\n\nI'd like to adjust the scope of my estimate${token ? ` (ref: ${token})` : ""}.\n\nHere's what I'm thinking:\n\n`,
     )
-    const mailto = `mailto:${SITE.contactEmail}?subject=${subject}&body=${body}`
+    const mailto = `mailto:${SITE.email}?subject=${subject}&body=${body}`
 
     return (
         <main className="mx-auto flex min-h-[60vh] w-full max-w-xl flex-col items-center justify-center px-4 py-16 text-center sm:px-6">

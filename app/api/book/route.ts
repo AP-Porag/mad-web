@@ -86,9 +86,9 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   // Guard 2: race-condition check + persist
   try {
     if (isDbConfigured()) {
-      const bookings = getBookingsCollection()
+      const bookings = await getBookingsCollection()
       const clash = await bookings.findOne({
-        slotStart: slotStart.toISOString(),
+        slotStart: slotStart,
         status: "confirmed",
       })
       if (clash) {
@@ -99,8 +99,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       }
 
       const doc: BookingDoc = {
-        slotStart: slotStart.toISOString(),
-        slotEnd: slotEnd.toISOString(),
+        slotStart: slotStart,
+        slotEnd: slotEnd,
         timezone: data.timezone,
         durationMinutes: BOOKING_CONFIG.slotDurationMinutes,
         name: data.name,

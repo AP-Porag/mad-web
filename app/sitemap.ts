@@ -3,8 +3,9 @@ import fs from "node:fs"
 import path from "node:path"
 import type { MetadataRoute } from "next"
 
-import { SERVICES } from "@/content/services"
-import { TOOLS } from "@/content/tools"
+import { services as SERVICES } from "@/content/services"
+import { getLiveTools } from "@/content/tools"
+const TOOLS = getLiveTools()
 import { SITE } from "@/lib/site"
 
 type ChangeFrequency =

@@ -24,17 +24,17 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   let bookedStarts = new Set<number>()
   try {
     if (isDbConfigured()) {
-      const bookings = getBookingsCollection()
+      const bookings = await getBookingsCollection()
       const dayStart = new Date(allSlots[0].start)
       const dayEnd = new Date(allSlots[allSlots.length - 1].end)
       const existing = await bookings
         .find({
           status: "confirmed",
-          slotStart: { $gte: dayStart.toISOString(), $lte: dayEnd.toISOString() },
+          slotStart: { $gte: dayStart, $lte: dayEnd },
         })
         .toArray()
       bookedStarts = new Set(
-        existing.map((b: { slotStart: string }) => new Date(b.slotStart).getTime())
+        existing.map((b: { slotStart: Date }) => new Date(b.slotStart).getTime())
       )
     }
   } catch (err) {

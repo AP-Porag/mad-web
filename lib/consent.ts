@@ -28,6 +28,7 @@ export type ConsentState = {
 
 export type ConsentContextValue = {
   state: ConsentState
+  accepted: boolean
   acceptAll: () => void
   declineAll: () => void
   save: (prefs: ConsentPreferences) => void

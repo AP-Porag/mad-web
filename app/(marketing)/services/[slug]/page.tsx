@@ -371,7 +371,7 @@ export default async function ServicePage({
                         The questions clients ask most before starting a {service.title.toLowerCase()} project.
                     </p>
                     <div className="mt-10">
-                        <FAQ items={service.faqs} includeJsonLd={false} />
+                        <FAQ items={service.faqs} withJsonLd={false} />
                     </div>
                 </div>
             </section>

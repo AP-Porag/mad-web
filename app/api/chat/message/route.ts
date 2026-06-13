@@ -61,7 +61,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     addMessage(data.sessionId, {
       from: data.from,
       body: data.body,
-      at: new Date().toISOString(),
+      at: new Date(),
     }),
   ])
 

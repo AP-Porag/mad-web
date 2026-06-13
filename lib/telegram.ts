@@ -8,21 +8,37 @@ export type TelegramResult = {
 }
 
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN
+const GROUP_CHAT_ID = process.env.TELEGRAM_GROUP_CHAT_ID
 
 type TelegramTarget = {
     readonly chatId: string
 }
 
+export function isTelegramConfigured(): boolean {
+    return isConfigured(BOT_TOKEN, GROUP_CHAT_ID)
+}
+
+/**
+ * Sends a Telegram message.
+ * When `targets` is omitted, defaults to the team group (TELEGRAM_GROUP_CHAT_ID).
+ * Graceful degradation: missing env vars → logs a warning, never throws.
+ */
 export async function sendTelegramMessage(
     text: string,
-    targets: ReadonlyArray<TelegramTarget>,
+    targets?: ReadonlyArray<TelegramTarget>,
 ): Promise<TelegramResult> {
     if (!isConfigured(BOT_TOKEN)) {
         console.warn("[telegram] TELEGRAM_BOT_TOKEN not configured, skipping")
         return { sent: 0, failed: 0, errors: ["not_configured"] }
     }
-    if (targets.length === 0) {
-        return { sent: 0, failed: 0, errors: [] }
+
+    const resolvedTargets: ReadonlyArray<TelegramTarget> =
+        targets ??
+        (isConfigured(GROUP_CHAT_ID) ? [{ chatId: GROUP_CHAT_ID as string }] : [])
+
+    if (resolvedTargets.length === 0) {
+        console.warn("[telegram] no targets (TELEGRAM_GROUP_CHAT_ID not configured), skipping")
+        return { sent: 0, failed: 0, errors: ["not_configured"] }
     }
 
     let sent = 0
@@ -30,7 +46,7 @@ export async function sendTelegramMessage(
     const errors: string[] = []
 
     await Promise.all(
-        targets.map(async (target) => {
+        resolvedTargets.map(async (target) => {
             try {
                 const res = await fetch(
                     `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`,
@@ -43,6 +59,7 @@ export async function sendTelegramMessage(
                             parse_mode: "HTML",
                             disable_web_page_preview: true,
                         }),
+                        signal: AbortSignal.timeout(5000),
                     },
                 )
                 if (!res.ok) {
@@ -54,9 +71,7 @@ export async function sendTelegramMessage(
                 sent += 1
             } catch (error) {
                 failed += 1
-                errors.push(
-                    error instanceof Error ? error.message : "unknown_error",
-                )
+                errors.push(error instanceof Error ? error.message : "unknown_error")
             }
         }),
     )
@@ -66,4 +81,9 @@ export async function sendTelegramMessage(
     }
 
     return { sent, failed, errors }
+}
+
+/** Helper to escape HTML special chars in message body */
+export function escapeTelegramHtml(s: string): string {
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 }

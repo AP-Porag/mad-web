@@ -45,6 +45,14 @@ function isChatVisible(pathname: string): boolean {
     return false
 }
 
+function peekForPath(pathname: string): string {
+    if (pathname.startsWith("/services")) return "Questions about this service? I'm here."
+    if (pathname.startsWith("/tools")) return "Want a quick cost direction? Ask me."
+    if (pathname.startsWith("/work")) return "Curious how we'd do this for you? Ask me."
+    if (pathname.startsWith("/contact")) return "I can get things moving right now."
+    return "Hi! Got a question? I'm here."
+}
+
 export function ChatWidget(): React.JSX.Element | null {
     const pathname = usePathname() ?? "/"
     const visible = isChatVisible(pathname)
@@ -110,7 +118,7 @@ export function ChatWidget(): React.JSX.Element | null {
                                 >
                                     <span className="font-semibold">Alyssa</span>
                                     <span className="mt-0.5 block text-muted-foreground">
-                                        Hi! Got a question? I&apos;m here.
+                                        {peekForPath(pathname)}
                                     </span>
                                 </button>
                                 <button
