@@ -29,6 +29,7 @@ export type {
 const CONTENT_ROOT = path.join(process.cwd(), "content")
 const WORK_DIR = path.join(CONTENT_ROOT, "work")
 const BLOG_DIR = path.join(CONTENT_ROOT, "blog")
+import { blogCategories, type BlogCategorySlug } from "@/content/categories"
 
 export type BlogCategory = string
 
@@ -187,3 +188,23 @@ export async function getRelatedBlogPosts(
       )
       .slice(0, limit)
 }
+
+
+export async function getCategoriesWithCounts(): Promise<typeof blogCategories> {
+  const posts = getAllBlogPosts()
+  const counts = new Map<string, number>()
+
+  // Count posts per category
+  for (const post of posts) {
+    const category = post.category
+    counts.set(category, (counts.get(category) || 0) + 1)
+  }
+
+  // Return categories with post counts
+  return blogCategories.map((category) => ({
+    ...category,
+    postCount: counts.get(category.slug) || 0,
+  }))
+}
+
+

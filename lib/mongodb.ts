@@ -1,5 +1,5 @@
 // lib/mongodb.ts
-import { MongoClient, type Collection, type Db, type Document } from "mongodb"
+import {MongoClient, type Collection, type Db, type Document, ObjectId} from "mongodb"
 
 import { isConfigured } from "@/lib/env"
 import { SITE_ID } from "@/lib/site"
@@ -100,18 +100,29 @@ export type ContactSubmission = {
 }
 
 export type Testimonial = {
-    _id?: string
-    name: string
+    _id?: string | ObjectId
+    fullName: string
+    firstName: string
+    lastInitial: string
     email: string
     role?: string
+    country?: string
+    industry?: string
+    projectType?: string
     company?: string
+    logoUrl?: string
     rating: number
     content: string
+    context?: string[]
+    attribution: string
     consentToPublish: boolean
+    publishedAt?: Date
     showName: boolean
     showCompany: boolean
     status: "pending" | "approved" | "rejected"
+    reviewedBy?: string
     createdAt: Date
+    updatedAt: Date
     approvedAt?: Date
 }
 

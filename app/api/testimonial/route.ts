@@ -98,19 +98,21 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   const doc: Omit<Testimonial, "_id"> = {
     firstName: data.firstName,
-    lastInitial: data.lastInitial || undefined,
-    fullName: data.fullName || undefined,
+    lastInitial: data.lastInitial || '',
+    fullName: data.fullName || '',
     role: data.role || undefined,
     company: data.company || undefined,
-    industry: data.industry || undefined,
-    country: data.country || undefined,
-    projectType: data.projectType || undefined,
-    testimonial: data.testimonial,
-    rating: data.rating,
+    industry: data.industry || '',
+    country: data.country || '',
+    projectType: data.projectType || '',
+    content: data.testimonial,
+    rating: data.rating ?? 5,
     logoUrl,
     attribution: data.attribution,
     email: data.email,
-    consent: true,
+    consentToPublish: true,
+    showName: data.attribution !== "anonymous",
+    showCompany: data.attribution !== "anonymous",
     status: "pending",
     context,
     publishedAt: undefined,
@@ -121,8 +123,9 @@ export async function POST(request: Request): Promise<NextResponse> {
 
   const partialFailures: string[] = []
 
+  const collection = await getTestimonialsCollection();
   const results = await Promise.allSettled([
-    getTestimonialsCollection().insertOne(doc as Testimonial),
+    collection.insertOne(doc as Testimonial),
     dispatchNotification("testimonial", {
       title: "New testimonial submitted",
       summary: `${data.firstName} shared a testimonial. Pending review.`,

@@ -85,7 +85,7 @@ export function TestimonialCard({
                     featured ? "text-xl sm:text-2xl" : "text-lg"
                 )}
             >
-                {testimonial.testimonial}
+                {testimonial.content}
             </blockquote>
 
             <figcaption className="mt-6 border-t border-border pt-4">
