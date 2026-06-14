@@ -34,7 +34,7 @@ export const TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
         fullName: "Asraf Porag",
         role: "Founder & Lead Engineer",
         location: "Dhaka, Bangladesh",
-        bio: "12+ years building custom software for global clients. Specializes in databases, SaaS architecture, and AI integration.",
+        bio: "Twelve-plus years building software for clients across 15+ countries. 100+ shipped projects covering custom databases, admin dashboards, SaaS products, web scraping pipelines, and AI workflows.Started writing code for global clients in the early 2010s. Spent a decade learning what breaks in production, what holds up over years, and what clients actually need versus what they ask for. 12+ years building custom software for global clients. Specializes in databases, SaaS architecture, and AI integration.Built Mad Brain to focus on the work that compounds: long partnerships with serious teams, software that doesn't need to be rebuilt every eighteen months, and engineering decisions made by people who've seen the consequences before.On every Mad Brain project, Asraf is in the code — not just on the kickoff call.",
         imageUrl: "/images/team/founder.webp",
         socials: {
             linkedin: "https://www.linkedin.com/in/test",
