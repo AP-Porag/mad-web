@@ -69,12 +69,12 @@ export const TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
          isCoFounder:true
     },
     {
-        id: "senior-dev-1",
+        id: "senior-developer",
         firstName: "Razaul",
         lastInitial: "Karim",
         role: "Senior Full-Stack Developer",
         bio: "Laravel and React specialist. Has shipped 30+ admin dashboards and internal tools.",
-        imageUrl: "/images/team/founder.webp",
+        imageUrl: "/images/team/razaul.webp",
         visibility: {
             showImage: true ,
             showFullName: false,
@@ -87,30 +87,12 @@ export const TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
         isCoFounder:false
     },
     {
-        id: "senior-dev-1",
-        firstName: "Razaul",
-        lastInitial: "Karim",
-        role: "Senior Full-Stack Developer",
-        bio: "Laravel and React specialist. Has shipped 30+ admin dashboards and internal tools.",
-        imageUrl: "/images/team/founder.webp",
-        visibility: {
-            showImage: true ,
-            showFullName: false,
-            showRole: true,
-            showLocation: false,
-            showBio: true,
-            showSocials: false,
-        },
-        isFounder: false,
-        isCoFounder:false
-    },
-    {
-        id: "senior-dev-1",
+        id: "project-manager",
         firstName: "Konika",
         lastInitial: "Akter",
         role: "Project Manager",
-        bio: "Laravel and React specialist. Has shipped 30+ admin dashboards and internal tools.",
-        imageUrl: "/images/team/founder.webp",
+        bio: "Project Manager with experience leading 200+ successful projects, ensuring efficient execution, strong team collaboration, and client satisfaction.",
+        imageUrl: "/images/team/project-manager.webp",
         visibility: {
             showImage: true ,
             showFullName: false,
@@ -123,11 +105,11 @@ export const TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
         isCoFounder:false
     },
     {
-        id: "senior-dev-1",
+        id: "client-relationship-executive",
         firstName: "Tanjum",
         lastInitial: "Ruponti",
         role: "Client Relationship Executive",
-        bio: "Laravel and React specialist. Has shipped 30+ admin dashboards and internal tools.",
+        bio: "Client Relationship Executive skilled in building strong client relationships, handling communications, and ensuring customer satisfaction through effective support and issue resolution.",
         imageUrl: "/images/team/founder.webp",
         visibility: {
             showImage: true ,
@@ -141,12 +123,12 @@ export const TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
         isCoFounder:false
     },
     {
-        id: "senior-dev-1",
-        firstName: "Aonkon",
-        lastInitial: "Ratul",
+        id: "front-end-engineer",
+        firstName: "Jannat",
+        lastInitial: "Mahmud Aongkon",
         role: "Front End Engineer",
-        bio: "Laravel and React specialist. Has shipped 30+ admin dashboards and internal tools.",
-        imageUrl: "/images/team/founder.webp",
+        bio: "Front-End Engineer skilled in React.js and Next.js, delivering high-performance, responsive web applications. Completed 200+ projects with a focus on clean code and great user experience.",
+        imageUrl: "/images/team/ratul.webp",
         visibility: {
             showImage: true ,
             showFullName: false,
@@ -159,11 +141,11 @@ export const TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
         isCoFounder:false
     },
     {
-        id: "senior-dev-1",
+        id: "ui-ux-developer",
         firstName: "JH",
         lastInitial: "Prottoy",
         role: "UX/UI Developer",
-        bio: "Laravel and React specialist. Has shipped 30+ admin dashboards and internal tools.",
+        bio: "UI/UX Designer focused on crafting clean, user-friendly, and visually engaging interfaces with strong attention to usability and user experience.",
         imageUrl: "/images/team/founder.webp",
         visibility: {
             showImage: true ,
