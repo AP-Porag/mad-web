@@ -9,7 +9,7 @@ import { ArrowRight, CalendarClock, Mail } from "lucide-react"
 
 import HostingPackagesContent from "@/components/payments/HostingPackagesContent"
 import PaymentInstructions from "@/components/payments/PaymentInstructions"
-import { getClientByToken } from "@/lib/clients"
+import { getClientByToken,getRenewalOffer } from "@/lib/clients"
 import { getPaymentConfig } from "@/lib/payments"
 import { SITE } from "@/lib/site"
 import { cn } from "@/lib/utils"
@@ -20,6 +20,7 @@ export const dynamic = "force-dynamic"
 
 interface PageProps {
     params: Promise<{ clientToken: string }>
+    searchParams: Promise<{ renew?: string }>
 }
 
 export function generateMetadata(): Metadata {
@@ -63,14 +64,17 @@ function amountDueFor(client: ClientRecord, term: TermRecord): number | null {
     return term.monthlyRate * term.termMonths
 }
 
-export default async function ClientHostingPage({ params }: PageProps): Promise<JSX.Element> {
+export default async function ClientHostingPage({ params, searchParams }: PageProps): Promise<JSX.Element> {
     const { clientToken } = await params
+    const { renew } = await searchParams
     const client = await getClientByToken(clientToken)
 
     if (!client) notFound()
 
+    const isRenewing = renew !== undefined
+
     // No active term yet → show the full reading page + selector, personalized & pre-filled.
-    if (!client.currentTerm) {
+    if (!client.currentTerm || isRenewing) {
         return (
             <HostingPackagesContent
                 clientName={client.firstName}
@@ -88,6 +92,15 @@ export default async function ClientHostingPage({ params }: PageProps): Promise<
                             Take a few minutes to read it through. It&apos;s all here in plain points — no fine print, no
                             surprises — so you can decide with everything in front of you. The longer you commit, the more
                             of the setup you get free.
+                        </p>
+
+                        <p className="mt-4 text-base leading-relaxed text-muted-foreground">
+                            Put simply: we host your software and look after the server it lives
+                            on, so you never have to. It stays online, loads fast, stays protected
+                            from attacks, and is backed up automatically — and if anything ever
+                            breaks, we fix it. No technical headaches, no downtime to chase, no
+                            surprise bills — just a fast, safe, always-on system, while you focus
+                            on running your business.
                         </p>
                         <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground">
                             <CalendarClock className="h-3.5 w-3.5" strokeWidth={1.5} aria-hidden="true" />6 min read
@@ -118,6 +131,39 @@ export default async function ClientHostingPage({ params }: PageProps): Promise<
                     </p>
                 ) : null}
             </header>
+
+
+            {(() => {
+                const offer = getRenewalOffer(client)
+                if (!offer) return null
+                return (
+                    <section className="mt-8" aria-label="Renewal offer">
+                        <div className={cn(
+                            "flex flex-wrap items-center justify-between gap-4 rounded-xl border p-6",
+                            offer.endingSoon ? "border-accent bg-accent/[0.04]" : "border-border",
+                        )}>
+                            <div>
+                                <h2 className="text-base font-semibold text-foreground">{offer.headline}</h2>
+                                <p className="mt-1 text-sm text-muted-foreground">{offer.subline}</p>
+                            </div>
+                            {/*<Link*/}
+                            {/*    href="/hosting-packages#choose"*/}
+                            {/*    className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"*/}
+                            {/*>*/}
+                            {/*    See your options*/}
+                            {/*    <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />*/}
+                            {/*</Link>*/}
+                            <Link
+                                href={`/hosting-packages/${client.token}?renew`}
+                                className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                            >
+                                See your options
+                                <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                            </Link>
+                        </div>
+                    </section>
+                )
+            })()}
 
             {/* Current plan card */}
             <section className="mt-10" aria-label="Your current plan">

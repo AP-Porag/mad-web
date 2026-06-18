@@ -33,6 +33,19 @@ export default function PackageCard({
                 </span>
             ) : null}
 
+            {pkg.savingsLabel ? (
+                <span
+                    className={cn(
+                        "absolute -top-3 right-6 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wider",
+                        pkg.highlight
+                            ? "bg-accent text-white"
+                            : "bg-accent/10 text-accent ring-1 ring-accent/20",
+                    )}
+                >
+                    {pkg.savingsLabel}
+                </span>
+            ) : null}
+
             <header>
                 <h3 className="font-mono text-lg font-semibold tracking-tight text-foreground">{pkg.name}</h3>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{pkg.tagline}</p>
@@ -50,7 +63,7 @@ export default function PackageCard({
                 {pkg.savingsNote ? (
                     <li className="flex items-center gap-2">
                         <Check className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.5} aria-hidden="true" />
-                        <span className="font-medium text-foreground">{pkg.savingsNote}</span>
+                        <span className="text-xs font-medium text-accent">{pkg.savingsNote}</span>
                     </li>
                 ) : null}
                 <li className="flex items-center gap-2">

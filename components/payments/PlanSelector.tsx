@@ -148,9 +148,22 @@ export default function PlanSelector({
                                 )}
                             >
                                 {option.badge ? (
-                                    <span className="absolute -top-2.5 right-3 rounded-full bg-accent px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white">
+                                    <span className="absolute -top-2.5 left-3 rounded-full bg-accent px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-white">
                                         {option.badge}
                                     </span>
+                                ) : null}
+
+                                {option.savingsLabel ? (
+                                    <span
+                                        className={cn(
+                                            "absolute -top-3 right-3 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wider",
+                                            option.highlight
+                                                ? "bg-accent text-white"
+                                                : "bg-accent/10 text-accent ring-1 ring-accent/20",
+                                        )}
+                                    >
+                    {option.savingsLabel}
+                </span>
                                 ) : null}
                                 <span className="block font-mono text-sm font-semibold text-foreground">{option.name}</span>
                                 <span className="mt-1 block">

@@ -52,6 +52,8 @@ export interface ClientRecord {
   history: TermRecord[]
   invoices: InvoiceRecord[]
   notes?: string // internal only, never rendered
+  showOffer?: boolean // manual override — force the banner on anytime
+  renewalNoticeDays?: number // optional per-client window; defaults to 60
   createdAt: string
   updatedAt: string
 }
@@ -81,6 +83,8 @@ export const CLIENTS: readonly ClientRecord[] = [
     currentTerm: null,
     history: [],
     invoices: [],
+    showOffer: true, // manual override — force the banner on anytime
+    renewalNoticeDays: 60, // optional per-client window; defaults to 60
     notes: "Demo prospect. Pre-fill contact, show selector.",
     createdAt: "2026-05-20T00:00:00.000Z",
     updatedAt: "2026-05-20T00:00:00.000Z",
@@ -146,6 +150,8 @@ export const CLIENTS: readonly ClientRecord[] = [
       },
     ],
     notes: "Active biennial. Renewed up from annual; old rate frozen in history.",
+    showOffer: true, // manual override — force the banner on anytime
+    renewalNoticeDays: 60, // optional per-client window; defaults to 60
     createdAt: "2025-06-01T00:00:00.000Z",
     updatedAt: "2026-06-01T00:00:00.000Z",
   },
