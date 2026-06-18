@@ -34,7 +34,7 @@ export const TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
         fullName: "Asraf Porag",
         role: "Founder & Lead Engineer",
         location: "Dhaka, Bangladesh",
-        bio: "Twelve-plus years building software for clients across 15+ countries. 100+ shipped projects covering custom databases, admin dashboards, SaaS products, web scraping pipelines, and AI workflows.Started writing code for global clients in the early 2010s. Spent a decade learning what breaks in production, what holds up over years, and what clients actually need versus what they ask for. 12+ years building custom software for global clients. Specializes in databases, SaaS architecture, and AI integration.Built Mad Brain to focus on the work that compounds: long partnerships with serious teams, software that doesn't need to be rebuilt every eighteen months, and engineering decisions made by people who've seen the consequences before.On every Mad Brain project, Asraf is in the code — not just on the kickoff call.",
+        bio: "Twelve-plus years building software for clients across 15+ countries. 150+ shipped projects covering custom databases, admin dashboards, SaaS products, web scraping pipelines, and AI workflows.Started writing code for global clients in the early 2010s. Spent a decade learning what breaks in production, what holds up over years, and what clients actually need versus what they ask for. 12+ years building custom software for global clients. Specializes in databases, SaaS architecture, and AI integration.Built Mad Brain to focus on the work that compounds: long partnerships with serious teams, software that doesn't need to be rebuilt every eighteen months, and engineering decisions made by people who've seen the consequences before.On every Mad Brain project, Asraf is in the code — not just on the kickoff call.",
         imageUrl: "/images/team/founder.webp",
         socials: {
             linkedin: "https://www.linkedin.com/in/test",
@@ -56,7 +56,7 @@ export const TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
         lastInitial: "Brinta",
         role: "Co-Founder & CTO",
         bio: "A decade of hands-on development across the full stack. Started building web applications in 2014, shifted focus to Laravel and React by 2016, never looked back.\n\nLed engineering teams at three different agencies before co-founding Mad Brain. Has personally reviewed over 5,000 pull requests and debugged production incidents across time zones. Believes great software comes from small teams, tight feedback loops, and saying 'no' to the right features.\n\nSpecializes in turning vague requirements into shippable products. Laravel expert, React enthusiast, and database optimizer. Has built everything from real-time dashboards to batch processing systems handling millions of records.\n\nAt Mad Brain, Brinta owns technical delivery — code reviews, system architecture, and making sure every project leaves the nest in better shape than it arrived.",
-        imageUrl: "/images/team/founder.webp",
+        imageUrl: "/images/team/brinta.webp",
         visibility: {
             showImage: true ,
             showFullName: false,
@@ -107,10 +107,10 @@ export const TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
     {
         id: "client-relationship-executive",
         firstName: "Tanjum",
-        lastInitial: "Ruponti",
+        lastInitial: "Ruponty",
         role: "Client Relationship Executive",
         bio: "Client Relationship Executive skilled in building strong client relationships, handling communications, and ensuring customer satisfaction through effective support and issue resolution.",
-        imageUrl: "/images/team/founder.webp",
+        imageUrl: "/images/team/ruponty.webp",
         visibility: {
             showImage: true ,
             showFullName: false,
@@ -146,7 +146,7 @@ export const TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
         lastInitial: "Prottoy",
         role: "UX/UI Developer",
         bio: "UI/UX Designer focused on crafting clean, user-friendly, and visually engaging interfaces with strong attention to usability and user experience.",
-        imageUrl: "/images/team/founder.webp",
+        imageUrl: "/images/team/prottoy.webp",
         visibility: {
             showImage: true ,
             showFullName: false,
