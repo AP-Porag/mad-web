@@ -142,7 +142,7 @@ export const TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
     },
     {
         id: "ui-ux-developer",
-        firstName: "JH",
+        firstName: "Kawser Ahmed ",
         lastInitial: "Prottoy",
         role: "UX/UI Developer",
         bio: "UI/UX Designer focused on crafting clean, user-friendly, and visually engaging interfaces with strong attention to usability and user experience.",

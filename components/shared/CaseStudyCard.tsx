@@ -4,7 +4,7 @@ import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 
 import type { CaseStudyFrontmatter } from "@/components/home/CaseStudyTeaser"
-import {WorkStudyFrontmatter} from "@/lib/work-taxonomy";
+import { WorkStudyFrontmatter } from "@/lib/work-taxonomy";
 
 type CaseStudyCardProps = {
     study: CaseStudyFrontmatter | WorkStudyFrontmatter

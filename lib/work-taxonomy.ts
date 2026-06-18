@@ -10,6 +10,8 @@ export type WorkCategory =
   | "modernization"
   | "mobile"
 
+
+
 export type WorkStudyFrontmatter = {
   title: string
   image: string
