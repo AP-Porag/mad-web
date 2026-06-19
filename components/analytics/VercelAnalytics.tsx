@@ -3,7 +3,7 @@
 "use client"
 
 import type React from "react"
-import { Analytics } from "@vercel/analytics/react"
+import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 
 // Vercel Analytics is cookieless and GDPR-safe — no consent gate required.
