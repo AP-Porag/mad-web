@@ -46,19 +46,6 @@ export function Header(): React.ReactElement {
                         <NavigationMenuItem>
                             <NavigationMenuLink asChild>
                                 <Link
-                                    href="/aboutpage"
-                                    className={cn(
-                                        navigationMenuTriggerStyle(),
-                                        "bg-transparent text-sm",
-                                    )}
-                                >
-                                    About page
-                                </Link>
-                            </NavigationMenuLink>
-                        </NavigationMenuItem>
-                        <NavigationMenuItem>
-                            <NavigationMenuLink asChild>
-                                <Link
                                     href="/contact"
                                     className={cn(
                                         navigationMenuTriggerStyle(),
@@ -79,6 +66,19 @@ export function Header(): React.ReactElement {
                                     )}
                                 >
                                     Process
+                                </Link>
+                            </NavigationMenuLink>
+                        </NavigationMenuItem>
+                        <NavigationMenuItem>
+                            <NavigationMenuLink asChild>
+                                <Link
+                                    href="/aboutpage"
+                                    className={cn(
+                                        navigationMenuTriggerStyle(),
+                                        "bg-transparent text-sm",
+                                    )}
+                                >
+                                    About page
                                 </Link>
                             </NavigationMenuLink>
                         </NavigationMenuItem>
