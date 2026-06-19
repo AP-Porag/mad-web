@@ -1,0 +1,65 @@
+<svg width="1200" height="675" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono','IBM Plex Mono',ui-monospace,monospace">
+<defs>
+ <linearGradient id="bf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F2125"/><stop offset="1" stop-color="#141518"/></linearGradient>
+ <linearGradient id="hf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2017"/><stop offset="1" stop-color="#19120C"/></linearGradient>
+ <linearGradient id="beam" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#FF6B00" stop-opacity="0.04"/><stop offset="0.5" stop-color="#FF6B00" stop-opacity="0.5"/><stop offset="1" stop-color="#FF6B00" stop-opacity="1"/></linearGradient>
+ <linearGradient id="leftfade" x1="0" y1="0" x2="1" y2="0"><stop offset="0.32" stop-color="#0B0B0C" stop-opacity="1"/><stop offset="0.62" stop-color="#0B0B0C" stop-opacity="0.55"/><stop offset="1" stop-color="#0B0B0C" stop-opacity="0"/></linearGradient>
+ <radialGradient id="amb" cx="0.66" cy="0.6" r="0.42"><stop offset="0" stop-color="#FF6B00" stop-opacity="0.07"/><stop offset="1" stop-color="#FF6B00" stop-opacity="0"/></radialGradient>
+ <radialGradient id="vig" cx="0.5" cy="0.48" r="0.85"><stop offset="0.55" stop-color="#0B0B0C" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/></radialGradient>
+ <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#FFFFFF" stroke-opacity="0.03" stroke-width="1"/></pattern>
+ <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1200" height="675" fill="#0B0B0C"/>
+<rect width="1200" height="675" fill="url(#grid)"/>
+<rect width="1200" height="675" fill="url(#amb)"/>
+<polyline points="770.0,452.0 871.0,402.2 936.4,370.0 992.8,342.2 1044.0,317.0 1091.8,293.5 1136.9,271.2 1180.0,250.0" fill="none" stroke="#2A2D33" stroke-width="2" stroke-linecap="round"/>
+<rect x="1170.4" y="238.0" width="19.2" height="24.0" rx="2.0" fill="url(#bf)" fill-opacity="0.26" stroke="#2A2D33" stroke-opacity="0.35" stroke-width="1.1"/>
+<rect x="1124.6" y="255.8" width="24.6" height="30.8" rx="2.0" fill="url(#bf)" fill-opacity="0.32" stroke="#2A2D33" stroke-opacity="0.41" stroke-width="1.1"/>
+<rect x="1074.5" y="271.8" width="34.6" height="43.2" rx="2.0" fill="url(#bf)" fill-opacity="0.39" stroke="#2A2D33" stroke-opacity="0.48" stroke-width="1.1"/>
+<rect x="1020.3" y="287.3" width="47.5" height="59.4" rx="2.0" fill="url(#bf)" fill-opacity="0.48" stroke="#2A2D33" stroke-opacity="0.54" stroke-width="1.1"/>
+<rect x="961.4" y="303.0" width="62.7" height="78.4" rx="2.6" fill="url(#bf)" fill-opacity="0.57" stroke="#2A2D33" stroke-opacity="0.61" stroke-width="1.1"/>
+<rect x="896.3" y="320.0" width="80.1" height="100.1" rx="3.3" fill="url(#bf)" fill-opacity="0.66" stroke="#2A2D33" stroke-opacity="0.67" stroke-width="1.1"/>
+<rect x="710.0" y="377.0" width="120.0" height="150.0" rx="5.0" fill="url(#bf)" fill-opacity="0.86" stroke="#2A2D33" stroke-opacity="0.80" stroke-width="1.1"/>
+<path d="M 1180.0 250.0 L 1136.9 271.2 L 1091.8 293.5 L 1044.0 317.0 L 992.8 342.2 L 936.4 370.0 L 871.0 402.2" fill="none" stroke="url(#beam)" stroke-width="2.6" stroke-linecap="round" filter="url(#glow)"/>
+<circle cx="871.0" cy="402.2" r="2.5" fill="#FF6B00" fill-opacity="0.80"/>
+<circle cx="936.4" cy="370.0" r="2.0" fill="#FF6B00" fill-opacity="0.64"/>
+<circle cx="992.8" cy="342.2" r="1.6" fill="#FF6B00" fill-opacity="0.48"/>
+<circle cx="1044.0" cy="317.0" r="1.6" fill="#FF6B00" fill-opacity="0.32"/>
+<circle cx="1091.8" cy="293.5" r="1.6" fill="#FF6B00" fill-opacity="0.16"/>
+<g filter="url(#glow)">
+<rect x="818.4" y="336.5" width="105.1" height="131.4" rx="4.1" fill="url(#hf)" stroke="#FF6B00" stroke-width="2"/>
+</g>
+<line x1="835.2" y1="376.0" x2="906.7" y2="376.0" stroke="#FF6B00" stroke-opacity="0.32" stroke-width="1"/>
+<line x1="835.2" y1="402.2" x2="906.7" y2="402.2" stroke="#FF6B00" stroke-opacity="0.32" stroke-width="1"/>
+<line x1="835.2" y1="428.5" x2="906.7" y2="428.5" stroke="#FF6B00" stroke-opacity="0.32" stroke-width="1"/>
+<circle cx="871.0" cy="402.2" r="4" fill="#FF6B00" filter="url(#glow)"/>
+<text x="871.0" y="324.5" fill="#FF6B00" font-size="10.5" letter-spacing="1.2" text-anchor="middle">POINT-IN-TIME</text>
+<text x="1168" y="250" fill="#6B7280" font-size="9" letter-spacing="1.6" text-anchor="end" opacity="0.4">APPEND-ONLY →</text>
+<rect width="1200" height="675" fill="url(#leftfade)"/>
+<g transform="translate(70,52)">
+<rect x="0" y="0" width="300" height="34" rx="17" fill="none" stroke="#2E3138" stroke-width="1.3"/>
+<circle cx="22" cy="17" r="4.5" fill="#FF6B00"/>
+<text x="40" y="22" fill="#9AA0A8" font-size="13" letter-spacing="2.2">DATABASES &amp; DASHBOARDS</text>
+</g>
+<text x="1130" y="74" fill="#6B7280" font-size="11" letter-spacing="1.5" text-anchor="end">ILLUSTRATIVE REFERENCE BUILD</text>
+<text x="70" y="148" fill="#FF6B00" font-size="14" font-weight="bold" letter-spacing="3">CUSTOM DATABASE DEVELOPMENT</text>
+<text x="70" y="206" fill="#ECEEF1" font-size="50" font-weight="bold" letter-spacing="-0.5">Audit-Proof</text>
+<text x="70" y="262" fill="#ECEEF1" font-size="50" font-weight="bold" letter-spacing="-0.5">Loan Ledger</text>
+<text x="70" y="300" fill="#9AA0A8" font-size="15.5" letter-spacing="0.2">Append-only, bitemporal system of record for a specialty lender.</text>
+<line x1="70" y1="338" x2="540" y2="338" stroke="#23262B" stroke-width="1.2"/>
+<text x="70" y="392" fill="#FF6B00" font-size="38" font-weight="bold" letter-spacing="0">~3 weeks &#8594; &lt;2s</text>
+<text x="70" y="416" fill="#9AA0A8" font-size="13" letter-spacing="0.8">point-in-time audit reconstruction</text>
+<text x="70" y="452" fill="#6B7280" font-size="13" letter-spacing="0.3">6.2M entries unified  ·  0% double-posts  ·  6-day → 1-day close</text>
+<text x="70" y="506" fill="#6B7280" font-size="11" letter-spacing="2.5">STACK</text>
+<rect x="132" y="494" width="118" height="22" rx="11" fill="none" stroke="#2E3138" stroke-width="1.1"/>
+<text x="191" y="509" fill="#9AA0A8" font-size="11.5" text-anchor="middle">PostgreSQL 16</text>
+<rect x="259" y="494" width="96" height="22" rx="11" fill="none" stroke="#2E3138" stroke-width="1.1"/>
+<text x="307" y="509" fill="#9AA0A8" font-size="11.5" text-anchor="middle">Laravel 11</text>
+<rect x="364" y="494" width="96" height="22" rx="11" fill="none" stroke="#2E3138" stroke-width="1.1"/>
+<text x="412" y="509" fill="#9AA0A8" font-size="11.5" text-anchor="middle">React + TS</text>
+<rect x="469" y="494" width="59" height="22" rx="11" fill="none" stroke="#2E3138" stroke-width="1.1"/>
+<text x="499" y="509" fill="#9AA0A8" font-size="11.5" text-anchor="middle">Redis</text>
+<text x="70" y="624" fill="#ECEEF1" font-size="13" font-weight="bold" letter-spacing="1.5">MAD BRAIN</text>
+<text x="188" y="624" fill="#6B7280" font-size="11" letter-spacing="1">/ custom software development studio</text>
+<rect width="1200" height="675" fill="url(#vig)"/>
+</svg>

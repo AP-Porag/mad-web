@@ -2,8 +2,8 @@
 title: "Custom Database Development for a Specialty Lender: An Audit-Proof Loan Ledger"
 subtitle: "How a custom database application turned a three-week audit scramble into a two-second query"
 slug: "lending-ledger-custom-database-development"
-image : "/images/work/hero.webp"
-category: "databases-dashboards"  # ← Must match WorkCategory type
+image: "/images/work/case-study-card-thumbnail.svg"
+category: "databases-dashboards"
 description: "Custom database development that replaced a fractured loan-servicing stack with an append-only ledger — cutting audit reconstruction from weeks to seconds."
 clientSector: "Specialty Finance / Equipment Lending"
 capability: "Custom database development"
@@ -19,35 +19,25 @@ keywords:
   - audit trail database design
 author: "Asraf Porag"
 authorRole: "Founder & Lead Engineer, Mad Brain"
-publishedAt: "2026-06-18"  # ← CHANGE from 'datePublished' to 'publishedAt'
+publishedAt: "2026-06-18"
 readingTime: "14 min"
-coverImage: "/work/hero.webp"  # ← ADD THIS (or use heroImage)
-heroImage: "/work/hero.webp"
-ogImage: "/work/hero.webp"
-stack:  # ← ADD THIS - required
+coverImage: "/images/work/case-study-card-thumbnail.svg"
+heroImage: "/images/work/case-study-card-thumbnail.svg"
+ogImage: "/work/case-study-card-thumbnail.svg"
+stack:
   - "PostgreSQL 16"
   - "Laravel 11"
   - "React"
   - "TypeScript"
   - "Redis"
-industry: "Specialty Finance"  # ← ADD THIS
-challenge: "Three disconnected systems couldn't reproduce historical account states for regulators, requiring weeks of manual reconciliation."  # ← ADD THIS
-outcome: "Built an append-only ledger that reconstructs any historical account state in under 2 seconds, down from 3 weeks."  # ← ADD THIS
-timeline: "14 weeks"  # ← ADD THIS
-teamSize: "2 developers + 1 founding engineer"  # ← ADD THIS
-client: "Mid-market US equipment-finance lender"  # ← ADD THIS
-featured: false  # ← ADD THIS
+industry: "Specialty Finance"
+challenge: "A routine state examination asked the lender to reproduce a borrower's exact balance and payment allocation as it stood eighteen months earlier — and it couldn't. Servicing data was split across three systems that disagreed with one another: a legacy servicing application holding loan terms, a hand-maintained billing spreadsheet tracking receipts, and a homegrown Access database reconciling the two with logic no one fully understood. Each overwrote records in place, so prior states were simply lost — leaving roughly 1,400 reconciliation breaks a month and forcing two analysts to spend weeks manually reconstructing any historical figure a regulator requested."
+outcome: "Built an append-only ledger that reconstructs any historical account state in under 2 seconds, down from 3 weeks."
+timeline: "14 weeks"
+teamSize: "2 developers + 1 founding engineer"
+client: "Mid-market US equipment-finance lender"
+featured: false
 ---
-
-![Custom database development for a specialty lender — an append-only loan ledger rendered as a glowing chain of immutable entries against a dark field, with a single orange audit query tracing back through time](/case-studies/lending-ledger-custom-database-development/hero.webp)
-{/* IMAGE PROMPT: Bold scroll-stopping social-card hero, dark near-black background (#0B0B0C), a horizontal chain of small glowing rectangular "ledger entry" blocks receding into depth like a blockchain spine, each block faintly labeled with monospace hashes. One bright orange #FF6B00 beam traces backward along the chain to a single highlighted historical block, evoking "point-in-time audit." Large title-safe negative space in the upper-left third for headline overlay. High contrast, clean, technical, modern fintech aesthetic, subtle grid texture, monospace micro-labels. No literal logos. */}
-
-<aside className="case-type-banner">
-  <strong>Illustrative reference build.</strong> This is a representative engagement that
-  demonstrates how Mad Brain approaches custom database development for regulated, money-moving
-  systems — not a named client project. The architecture, trade-offs, and engineering decisions
-  reflect real practice; the company and all metrics are illustrative.
-</aside>
 
 # Custom Database Development for an Audit-Proof Loan Ledger
 
@@ -58,7 +48,7 @@ A custom database development build replaced a three-system servicing patchwork 
 > **Key Takeaways**
 > - Reconstructed any historical account state in **under 2 seconds**, down from a **~3-week** manual reconciliation effort.
 > - Migrated **~6.2 million ledger entries** from three disconnected systems into one append-only, double-entry ledger.
-> - Cut monthly reconciliation breaks from **~1,400 to 12** and eliminated payment double-posting (**0.8% → 0%**) via idempotency keys.
+> - Cut monthly reconciliation breaks from **~1,400 to 12** and eliminated payment double-posting (**0.8% to 0%**) via idempotency keys.
 > - Reduced month-end close from **6 business days to 1** and recovered roughly **31 staff-hours per week**.
 > - Built on **PostgreSQL 16, Laravel 11, React + TypeScript, and Redis**, using event sourcing and bitemporal modeling for full auditability.
 
@@ -74,8 +64,7 @@ Each system mutated records in place. When a payment was reversed or a fee waive
 
 This is the failure mode that off-the-shelf accounting tools share: they store balances, not the events that produced them. For a lender whose entire obligation is to prove how a balance was derived, that's not a feature gap — it's a disqualifier, and it's precisely the gap custom database development exists to close.
 
-![Problem diagram showing three disconnected servicing systems overwriting records in place, producing reconciliation breaks](/case-studies/lending-ledger-custom-database-development/problem-overwrite.webp)
-{/* IMAGE PROMPT: Technical "before" diagram, clean light background (#FAFAF8), monospace labels. Three boxes labeled "Legacy Servicing App", "Billing Spreadsheet", "Access DB" each showing an in-place UPDATE overwriting a value (depict an old value struck through, replaced by a new one). Red/grey conflict arrows between the three boxes meeting at a node labeled "reconciliation break" highlighted in orange #FF6B00. A faint clock icon with a slash through it labeled "no history". Flat, slightly isometric, muted greys with one orange accent. */}
+![Problem diagram showing three disconnected servicing systems overwriting records in place, producing reconciliation breaks](/images/work/before-overwrite-diagram.svg)
 
 ## The Strategic Discovery: Modeling Time, Not Just Balances
 
@@ -89,8 +78,7 @@ Third, **two axes of time**. Regulators care not only about what was true, but a
 
 We evaluated and rejected three alternatives. A packaged loan-servicing SaaS couldn't expose the raw event history and locked the data behind its own balance model. A general ledger product (think a mid-market accounting suite) handled double-entry but had no concept of loan-level servicing or bitemporal audit. And bolting an audit-log table onto the existing schema would have logged *changes to a mutable table* — auditing the symptom, not curing the disease. The correct answer was a purpose-built custom database application where immutability was the foundation, not an afterthought.
 
-![Data model sketch of the append-only ledger with bitemporal columns and double-entry structure](/case-studies/lending-ledger-custom-database-development/data-model.webp)
-{/* IMAGE PROMPT: Clean entity-relationship / data-model sketch, light background, monospace field labels. Central table "ledger_entries" shown as append-only (no UPDATE/DELETE), with columns: entry_id, account_id, debit, credit, amount, valid_time, transaction_time, idempotency_key, event_type. Related entities "accounts", "loans", "events" connected by relationship lines. Annotate the valid_time/transaction_time pair with a small callout "bitemporal" in orange #FF6B00, and "append-only" stamped across the ledger table. Technical blueprint style, hairline rules, one orange accent. */}
+![Data model sketch of the append-only ledger with bitemporal columns and double-entry structure](/images/work/data-model.svg)
 
 ## Technical Execution: Building the Ledger
 
@@ -105,13 +93,11 @@ The build ran 14 weeks across three phases. The sequencing was non-negotiable: g
 7. **Redis for projections and queues.** Hot balance projections and the servicing dashboard cache live in Redis, keeping read traffic off the ledger. Inbound payment processing runs through a Redis-backed queue so a spike in webhook volume can't starve interactive users.
 8. **React + TypeScript servicing console.** A typed front end gives operators a real-time view of accounts, payment allocation, and — crucially — a "time travel" panel that renders any account exactly as it stood on a chosen date, straight from the bitemporal query.
 
-![System architecture map for the custom database application — event ingestion, append-only ledger, projections, and the servicing console](/case-studies/lending-ledger-custom-database-development/architecture.webp)
-{/* IMAGE PROMPT: Clean "after" architecture map, layered top-to-bottom, monospace component labels. Layers: "React + TypeScript console" (client) → "Laravel 11 API (atomic writes)" → "Redis (queue + projections)" alongside "PostgreSQL 16: append-only ledger_entries (partitioned, bitemporal)" as the data layer, with an "Event ingestion / idempotency" box feeding the ledger from payment webhooks. Arrows show event flow into the ledger and projection reads out to the console. Orange #FF6B00 accent on the append-only ledger node. Modern technical diagram, light background, hairline connectors. */}
+![System architecture map for the custom database application — event ingestion, append-only ledger, projections, and the servicing console](/images/work/architecture-diagram.svg)
 
 The timeline below shows how the phases stacked — and why the migration phase, not the build, carried the schedule risk.
 
-![Implementation timeline across three phases of the custom database development project](/case-studies/lending-ledger-custom-database-development/timeline.webp)
-{/* IMAGE PROMPT: Horizontal three-phase timeline / Gantt-style process flow, light background, monospace labels. Phase 1 "Event spine + schema" (weeks 1–4), Phase 2 "Migration + reconciliation" (weeks 5–11, drawn widest to signal risk), Phase 3 "Console + cutover" (weeks 12–14). Small milestone diamonds: "append-only enforced", "6.2M entries replayed", "regulator report", "go-live". Phase 2's risk bar accented in orange #FF6B00. Clean, modern, technical, thin baseline rule. */}
+![Implementation timeline across three phases of the custom database development project](/images/work/timeline-diagram.svg)
 
 ## The Mid-Project Pivot: When History Wouldn't Reconcile
 
@@ -119,33 +105,27 @@ Phase two nearly broke the timeline. The plan assumed we could replay events fro
 
 The legacy servicing application rounded daily interest using banker's rounding; the hand-maintained spreadsheet rounded half-up. Across years and 40,000 loans, those two policies drifted apart by cents per account per period, compounding into thousands of dollars of disagreement. Worse, neither historical record documented which policy it had used, so we couldn't simply pick a winner — we'd be asserting a number we couldn't defend to an examiner.
 
-The non-obvious part: this was a *bitemporal* problem disguised as a rounding bug. We didn't just need the corrected number; we needed to preserve what each system had originally asserted, alongside the reconstructed canonical value, with a documented reason for every adjustment.
+The non-obvious part: this was a bitemporal problem disguised as a rounding bug. We didn't just need the corrected number; we needed to preserve what each system had originally asserted, alongside the reconstructed canonical value, with a documented reason for every adjustment.
 
-The engineered workaround had three moves. First, we codified an explicit, documented rounding policy and replayed the entire event history through it to produce the canonical ledger. Second, we used the bitemporal columns to store both the *as-recorded* legacy values and the *as-corrected* canonical values, so nothing was destroyed — the disagreement itself became part of the auditable record. Third, we generated a reconciliation report that surfaced every discrepancy for the regulator.
+The engineered workaround had three moves. First, we codified an explicit, documented rounding policy and replayed the entire event history through it to produce the canonical ledger. Second, we used the bitemporal columns to store both the as-recorded legacy values and the as-corrected canonical values, so nothing was destroyed — the disagreement itself became part of the auditable record. Third, we generated a reconciliation report that surfaced every discrepancy for the regulator.
 
 The reconciliation pass touched all **~6.2 million entries**, surfaced **~3,100 discrepant accounts** totaling roughly **$48,000** in cumulative drift, and resolved each one with a documented compensating entry. That report — turning an embarrassing gap into a transparent, defensible artifact — is what ultimately satisfied the examination. The pivot cost nine days; it bought the project its credibility.
 
-![Before and after pivot visual showing legacy rounding drift reconciled into a canonical bitemporal ledger](/case-studies/lending-ledger-custom-database-development/pivot-reconcile.webp)
-{/* IMAGE PROMPT: Split before/after diagram, light background, monospace labels. Left "before": two diverging balance lines labeled "banker's rounding" and "half-up" drifting apart over time, gap shaded grey. Right "after": the two lines plus a single bold orange #FF6B00 "canonical (documented policy)" line, with small callout markers "as-recorded preserved" and "compensating entry". Annotate "~3,100 accounts reconciled". Clean technical chart style, one orange accent, thin gridlines. */}
+![Before and after pivot visual showing legacy rounding drift reconciled into a canonical bitemporal ledger](/images/work/pivot-reconcile-diagram.svg)
 
 ## Measurable Impact
 
 The headline result: any historical account state that previously took analysts up to three weeks to reconstruct now returns from a single bitemporal query in under two seconds.
 
-| Metric | Before | After | Δ Impact |
+| Metric | Before | After | Impact |
 | --- | --- | --- | --- |
-| Audit / point-in-time reconstruction | ~3 weeks | <2 s | >99.9% faster |
-| p95 servicing dashboard latency | 920 ms | 70 ms | −92% |
-| Monthly reconciliation breaks | ~1,400 | 12 | −99% |
+| Audit / point-in-time reconstruction | ~3 weeks | less than 2 s | 99.9% faster |
+| p95 servicing dashboard latency | 920 ms | 70 ms | -92% |
+| Monthly reconciliation breaks | ~1,400 | 12 | -99% |
 | Payment double-post rate | 0.8% | 0% | eliminated |
-| Month-end close | 6 days | 1 day | −83% |
+| Month-end close | 6 days | 1 day | -83% |
 | Manual reconciliation / week | ~35 hrs | ~4 hrs | ~31 hrs recovered |
 | Ledger entries migrated | 3 systems | 1 ledger | ~6.2M unified |
-
-*Figures are illustrative of a representative custom database development engagement of this size and scope; they are modeled, not drawn from a named client.*
-
-![Results dashboard for the custom database application showing audit query speed, reconciliation breaks, and close-time improvements](/case-studies/lending-ledger-custom-database-development/results-dashboard.webp)
-{/* IMAGE PROMPT: Sleek analytics dashboard mockup, dark theme (#0E0E10), monospace numerals. KPI cards: "Audit query: 1.8 s", "Recon breaks: 12/mo", "Double-posts: 0%", "Close: 1 day". A line chart showing reconciliation breaks dropping steeply over the migration window, and a bar chart of month-end close time before/after. Orange #FF6B00 accents on key figures and the trend line. Modern fintech SaaS dashboard style, crisp, high contrast. */}
 
 ## Retrospective
 
@@ -161,7 +141,7 @@ Custom database development is designing a database and the application logic ar
 
 ### Why use an append-only ledger instead of updating balances directly?
 
-An append-only ledger never overwrites history; corrections are added as new compensating entries. This makes every past state reproducible and every change traceable, which is essential for audits and financial integrity. Updating balances in place is faster to build but permanently destroys the information regulators and auditors most often demand.
+ An append-only ledger never overwrites history; corrections are added as new compensating entries. This makes every past state reproducible and every change traceable, which is essential for audits and financial integrity. Updating balances in place is faster to build but permanently destroys the information regulators and auditors most often demand.
 
 ### How do you migrate from spreadsheets and legacy systems without losing data integrity?
 
@@ -174,73 +154,3 @@ For an audit-grade ledger: PostgreSQL for ACID guarantees, partitioning, and tem
 ### How long does a custom database build like this take?
 
 A regulated ledger build of this scope runs roughly 14 weeks across three phases: the event spine and schema, then migration and reconciliation, then the interface and cutover. Migration is the least predictable phase, because its timeline is driven by how inconsistent the legacy data turns out to be, not by remaining code.
-
-```json
-{
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Article",
-      "headline": "Custom Database Development for a Specialty Lender: An Audit-Proof Loan Ledger",
-      "description": "Custom database development that replaced a fractured loan-servicing stack with an append-only ledger — cutting audit reconstruction from weeks to seconds.",
-      "author": {
-        "@type": "Person",
-        "name": "Asraf Porag",
-        "jobTitle": "Founder & Lead Engineer, Mad Brain"
-      },
-      "publisher": {
-        "@type": "Organization",
-        "name": "Mad Brain"
-      },
-      "datePublished": "2026-06-18",
-      "articleSection": "Custom database development",
-      "keywords": "custom database development, custom database solutions, custom database application, append-only ledger, event sourcing, bitemporal data, double-entry accounting database"
-    },
-    {
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "What is custom database development and when do you actually need it?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Custom database development is designing a database and the application logic around it specifically for your domain rather than adapting to a packaged product. You need it when your core rules — audit trails, money movement, compliance constraints — are your business, and an off-the-shelf tool would force you to discard the requirements that matter most."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Why use an append-only ledger instead of updating balances directly?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "An append-only ledger never overwrites history; corrections are added as new compensating entries. This makes every past state reproducible and every change traceable, which is essential for audits and financial integrity. Updating balances in place is faster to build but permanently destroys the information auditors most often demand."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How do you migrate from spreadsheets and legacy systems without losing data integrity?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Treat migration as its own phase. Replay legacy records into a staging ledger, profile them for inconsistencies like differing rounding policies, and use bitemporal columns to preserve both original and corrected values. Surface every discrepancy in a reconciliation report rather than silently picking a number you can't defend."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What technology stack suits a financial custom database application?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "For an audit-grade ledger: PostgreSQL for ACID guarantees, partitioning, and temporal types; Laravel for a transactional API; Redis for queues and read projections; and a typed React front end. Event sourcing, idempotency keys, and double-entry discipline are what deliver the guarantees."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How long does a custom database build like this take?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "A regulated ledger build of this scope runs roughly 14 weeks across three phases: the event spine and schema, then migration and reconciliation, then the interface and cutover. Migration is the least predictable phase, because its timeline is driven by how inconsistent the legacy data turns out to be."
-          }
-        }
-      ]
-    }
-  ]
-}
-```

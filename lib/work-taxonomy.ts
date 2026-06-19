@@ -26,6 +26,7 @@ export type WorkStudyFrontmatter = {
   stack: string[]
   heroImage: string
   ogImage?: string
+  coverImage?: string
   publishedAt: string
   updatedAt?: string
   metaDescription: string
