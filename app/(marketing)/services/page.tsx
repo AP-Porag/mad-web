@@ -142,10 +142,6 @@ export function generateMetadata(): Metadata {
 }
 
 export default function ServicesPage(): React.JSX.Element {
-    // const breadcrumbJsonLd = buildBreadcrumbJsonLd([
-    //     { name: "Home", item: SITE.url },
-    //     { name: "Services", item: `${SITE.url}/services` },
-    // ])
     const breadcrumbJsonLd = buildBreadcrumbJsonLd([
         { name: "Home", path: "/" },
         { name: "Services", path: "/services" },
@@ -261,8 +257,8 @@ function CategorySection({
             className="scroll-mt-24"
             aria-label={category.heading}
         >
-            <div className="mb-10 grid gap-6 border-b border-border pb-8 lg:mb-12 lg:grid-cols-3 lg:gap-12">
-                <div className="lg:col-span-1">
+            <div className="mb-10 gap-6 border-b border-border first:mt-24 pb-8 lg:mb-12 lg:grid-cols-3 lg:gap-12">
+                <div className="">
                     <p className="text-xs font-medium uppercase tracking-wider text-accent">
                         {category.overline}
                     </p>
@@ -270,7 +266,7 @@ function CategorySection({
                         {category.heading}
                     </h2>
                 </div>
-                <div className="lg:col-span-2">
+                <div className="">
                     <p className="text-base leading-relaxed text-muted-foreground sm:text-lg">
                         {category.description}
                     </p>
