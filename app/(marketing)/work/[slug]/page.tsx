@@ -12,6 +12,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { MDXRemote } from 'next-mdx-remote/rsc'
 import { ArrowRight, Calendar, Layers, TrendingUp, Users } from 'lucide-react'
+import remarkGfm from 'remark-gfm'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -264,7 +265,11 @@ export default async function CaseStudyPage({ params }: PageProps) {
                     className="bg-background"
                 >
                     <div className="mx-auto max-w-3xl px-4 pb-12 sm:px-6 sm:pb-16 lg:px-8 lg:pb-20">
-                        <MDXRemote source={study.body} components={mdxComponents} />
+                        <MDXRemote
+                            source={study.body}
+                            components={mdxComponents}
+                            options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
+                        />
                     </div>
                 </article>
 

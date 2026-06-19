@@ -26,7 +26,6 @@ const HIDDEN_PREFIXES = [
     "/hosting-packages",
     "/book",
     "/share-your-experience",
-    "/tools/project-cost-estimator",
 ]
 
 /** Decides widget visibility purely from the current pathname. */
@@ -37,6 +36,7 @@ function isChatVisible(pathname: string): boolean {
     if (pathname === "/blog") return true // blog index only, not individual posts
     if (pathname.startsWith("/services")) return true
     if (pathname.startsWith("/tools")) return true
+    if (pathname.startsWith("/tools/project-cost-estimator")) return true
     if (pathname.startsWith("/work")) return true
     if (pathname.startsWith("/contact")) return true
     if (pathname.startsWith("/about")) return true

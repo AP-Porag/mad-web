@@ -179,9 +179,8 @@ export default function RootLayout({
                 theme="system"
               />
               <CookieConsent />
-              <ChatWidget />
-              {/* <GoogleAnalytics />
-              <VercelAnalytics /> */}
+              <GoogleAnalytics />
+              <VercelAnalytics />
               <JsonLd id="organization-jsonld" data={organizationJsonLd} />
             </TooltipProvider>
           </ConsentProvider>

@@ -1,0 +1,59 @@
+<svg width="1200" height="675" viewBox="0 0 1200 675" xmlns="http://www.w3.org/2000/svg" font-family="'JetBrains Mono','IBM Plex Mono',ui-monospace,monospace">
+<defs>
+ <linearGradient id="bf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F2125"/><stop offset="1" stop-color="#16171A"/></linearGradient>
+ <linearGradient id="hf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2118"/><stop offset="1" stop-color="#1A1410"/></linearGradient>
+ <linearGradient id="beam" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#FF6B00" stop-opacity="0.04"/><stop offset="0.5" stop-color="#FF6B00" stop-opacity="0.5"/><stop offset="1" stop-color="#FF6B00" stop-opacity="1"/></linearGradient>
+ <radialGradient id="vig" cx="0.5" cy="0.48" r="0.78"><stop offset="0.5" stop-color="#0B0B0C" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/></radialGradient>
+ <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#FFF" stroke-opacity="0.03" stroke-width="1"/></pattern>
+ <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1200" height="675" fill="#0B0B0C"/>
+<rect width="1200" height="675" fill="url(#grid)"/>
+<polyline points="330.0,486.0 519.7,418.7 638.2,376.6 739.4,340.7 830.7,308.3 915.3,278.3 995.0,250.0" fill="none" stroke="#2A2D33" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="330.0" cy="486.0" r="3.0" fill="#3A3E45"/>
+<circle cx="519.7" cy="418.7" r="2.4" fill="#3A3E45"/>
+<circle cx="638.2" cy="376.6" r="1.9" fill="#3A3E45"/>
+<circle cx="739.4" cy="340.7" r="1.5" fill="#3A3E45"/>
+<circle cx="830.7" cy="308.3" r="1.5" fill="#3A3E45"/>
+<circle cx="915.3" cy="278.3" r="1.5" fill="#3A3E45"/>
+<circle cx="995.0" cy="250.0" r="1.5" fill="#3A3E45"/>
+<rect x="981.0" y="232.4" width="28.1" height="35.3" rx="3.0" fill="url(#bf)" fill-opacity="0.32" stroke="#2A2D33" stroke-opacity="0.40" stroke-width="1.4"/>
+<rect x="896.1" y="254.1" width="38.5" height="48.4" rx="3.0" fill="url(#bf)" fill-opacity="0.41" stroke="#2A2D33" stroke-opacity="0.48" stroke-width="1.4"/>
+<rect x="802.9" y="273.4" width="55.6" height="69.8" rx="3.0" fill="url(#bf)" fill-opacity="0.52" stroke="#2A2D33" stroke-opacity="0.57" stroke-width="1.4"/>
+<rect x="701.1" y="292.6" width="76.6" height="96.2" rx="3.0" fill="url(#bf)" fill-opacity="0.64" stroke="#2A2D33" stroke-opacity="0.65" stroke-width="1.4"/>
+<rect x="587.9" y="313.4" width="100.6" height="126.4" rx="3.9" fill="url(#bf)" fill-opacity="0.76" stroke="#2A2D33" stroke-opacity="0.73" stroke-width="1.4"/>
+<line x1="604.0" y1="351.3" x2="672.4" y2="351.3" stroke="#3A3E45" stroke-opacity="0.33" stroke-width="1.2"/>
+<line x1="604.0" y1="376.6" x2="672.4" y2="376.6" stroke="#3A3E45" stroke-opacity="0.33" stroke-width="1.2"/>
+<line x1="604.0" y1="401.9" x2="672.4" y2="401.9" stroke="#3A3E45" stroke-opacity="0.33" stroke-width="1.2"/>
+<rect x="252.0" y="388.0" width="156.0" height="196.0" rx="6.0" fill="url(#bf)" fill-opacity="1.00" stroke="#2A2D33" stroke-opacity="0.90" stroke-width="1.4"/>
+<line x1="277.0" y1="446.8" x2="383.0" y2="446.8" stroke="#3A3E45" stroke-opacity="0.50" stroke-width="1.2"/>
+<line x1="277.0" y1="486.0" x2="383.0" y2="486.0" stroke="#3A3E45" stroke-opacity="0.50" stroke-width="1.2"/>
+<line x1="277.0" y1="525.2" x2="383.0" y2="525.2" stroke="#3A3E45" stroke-opacity="0.50" stroke-width="1.2"/>
+<path d="M 995.0 250.0 L 915.3 278.3 L 830.7 308.3 L 739.4 340.7 L 638.2 376.6 L 519.7 418.7" fill="none" stroke="url(#beam)" stroke-width="3.5" stroke-linecap="round" filter="url(#glow)"/>
+<circle cx="519.7" cy="418.7" r="2.9" fill="#FF6B00" fill-opacity="0.90"/>
+<circle cx="638.2" cy="376.6" r="2.3" fill="#FF6B00" fill-opacity="0.73"/>
+<circle cx="739.4" cy="340.7" r="2.0" fill="#FF6B00" fill-opacity="0.56"/>
+<circle cx="830.7" cy="308.3" r="2.0" fill="#FF6B00" fill-opacity="0.39"/>
+<circle cx="915.3" cy="278.3" r="2.0" fill="#FF6B00" fill-opacity="0.22"/>
+<g filter="url(#glow)">
+<rect x="451.7" y="333.2" width="136.1" height="171.0" rx="4.9" fill="url(#hf)" stroke="#FF6B00" stroke-width="2.4"/>
+</g>
+<line x1="473.5" y1="384.5" x2="566.0" y2="384.5" stroke="#FF6B00" stroke-opacity="0.4" stroke-width="1.4"/>
+<line x1="473.5" y1="418.7" x2="566.0" y2="418.7" stroke="#FF6B00" stroke-opacity="0.4" stroke-width="1.4"/>
+<line x1="473.5" y1="452.9" x2="566.0" y2="452.9" stroke="#FF6B00" stroke-opacity="0.4" stroke-width="1.4"/>
+<circle cx="519.7" cy="418.7" r="6" fill="#FF6B00" filter="url(#glow)"/>
+<g transform="translate(64,60)">
+<rect x="0" y="0" width="252" height="38" rx="19" fill="none" stroke="#2A2D33" stroke-width="1.4"/>
+<circle cx="24" cy="19" r="4.5" fill="#FF6B00"/>
+<text x="42" y="25" fill="#9AA0A8" font-size="15" letter-spacing="2.5">DATABASES &#183; DASHBOARDS</text>
+</g>
+<text x="519.7" y="303.2" fill="#FF6B00" font-size="21" font-weight="bold" letter-spacing="1" text-anchor="middle">POINT-IN-TIME AUDIT</text>
+<text x="519.7" y="327.2" fill="#9AA0A8" font-size="15" letter-spacing="1.5" text-anchor="middle">as-of 2024-08-12</text>
+<line x1="519.7" y1="337.2" x2="519.7" y2="327.2" stroke="#FF6B00" stroke-opacity="0.5" stroke-width="1.4"/>
+<text x="330.0" y="614.0" fill="#6B7280" font-size="17" letter-spacing="1" text-anchor="middle">0xa4c1…23b</text>
+<text x="330.0" y="636.0" fill="#6B7280" font-size="14" letter-spacing="1" text-anchor="middle" opacity="0.7">#48210</text>
+<text x="519.7" y="534.2" fill="#E5E7EB" font-size="17" letter-spacing="1" text-anchor="middle">0x1612…dd2</text>
+<text x="519.7" y="556.2" fill="#E5E7EB" font-size="14" letter-spacing="1" text-anchor="middle" opacity="0.7">#48211</text>
+<text x="1130" y="262" fill="#6B7280" font-size="13" letter-spacing="2" text-anchor="end" opacity="0.5">APPEND-ONLY &#8594;</text>
+<rect width="1200" height="675" fill="url(#vig)"/>
+</svg>

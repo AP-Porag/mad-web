@@ -109,7 +109,11 @@ export function getAllWorkStudies(): WorkStudy[] {
 }
 
 export function getAllWorkSummaries(): WorkStudySummary[] {
-  return getAllWorkStudies().map(({ body: _body, ...summary }) => summary)
+  return getAllWorkStudies().map(({ body: _body, ...summary }) => ({
+    ...summary,
+    // নিশ্চিত করুন image ফিল্ডটি সঠিকভাবে ম্যাপ হচ্ছে
+    image: summary.image || summary.heroImage || summary.coverImage || '/images/placeholder.jpg'
+  }))
 }
 
 export function getWorkStudyBySlug(slug: string): WorkStudy | null {

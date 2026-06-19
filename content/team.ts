@@ -34,7 +34,7 @@ export const TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
         fullName: "Asraf Porag",
         role: "Founder & Lead Engineer",
         location: "Dhaka, Bangladesh",
-        bio: "12+ years building custom software for global clients. Specializes in databases, SaaS architecture, and AI integration.",
+        bio: "Twelve-plus years building software for clients across 15+ countries. 150+ shipped projects covering custom databases, admin dashboards, SaaS products, web scraping pipelines, and AI workflows.Started writing code for global clients in the early 2010s. Spent a decade learning what breaks in production, what holds up over years, and what clients actually need versus what they ask for. 12+ years building custom software for global clients. Specializes in databases, SaaS architecture, and AI integration.Built Mad Brain to focus on the work that compounds: long partnerships with serious teams, software that doesn't need to be rebuilt every eighteen months, and engineering decisions made by people who've seen the consequences before.On every Mad Brain project, Asraf is in the code — not just on the kickoff call.",
         imageUrl: "/images/team/founder.webp",
         socials: {
             linkedin: "https://www.linkedin.com/in/test",
@@ -56,7 +56,7 @@ export const TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
         lastInitial: "Brinta",
         role: "Co-Founder & CTO",
         bio: "A decade of hands-on development across the full stack. Started building web applications in 2014, shifted focus to Laravel and React by 2016, never looked back.\n\nLed engineering teams at three different agencies before co-founding Mad Brain. Has personally reviewed over 5,000 pull requests and debugged production incidents across time zones. Believes great software comes from small teams, tight feedback loops, and saying 'no' to the right features.\n\nSpecializes in turning vague requirements into shippable products. Laravel expert, React enthusiast, and database optimizer. Has built everything from real-time dashboards to batch processing systems handling millions of records.\n\nAt Mad Brain, Brinta owns technical delivery — code reviews, system architecture, and making sure every project leaves the nest in better shape than it arrived.",
-        imageUrl: "/images/team/founder.webp",
+        imageUrl: "/images/team/brinta.webp",
         visibility: {
             showImage: true ,
             showFullName: false,
@@ -69,12 +69,12 @@ export const TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
          isCoFounder:true
     },
     {
-        id: "senior-dev-1",
+        id: "senior-developer",
         firstName: "Razaul",
         lastInitial: "Karim",
         role: "Senior Full-Stack Developer",
         bio: "Laravel and React specialist. Has shipped 30+ admin dashboards and internal tools.",
-        imageUrl: "/images/team/founder.webp",
+        imageUrl: "/images/team/razaul.webp",
         visibility: {
             showImage: true ,
             showFullName: false,
@@ -87,30 +87,12 @@ export const TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
         isCoFounder:false
     },
     {
-        id: "senior-dev-1",
-        firstName: "Razaul",
-        lastInitial: "Karim",
-        role: "Senior Full-Stack Developer",
-        bio: "Laravel and React specialist. Has shipped 30+ admin dashboards and internal tools.",
-        imageUrl: "/images/team/founder.webp",
-        visibility: {
-            showImage: true ,
-            showFullName: false,
-            showRole: true,
-            showLocation: false,
-            showBio: true,
-            showSocials: false,
-        },
-        isFounder: false,
-        isCoFounder:false
-    },
-    {
-        id: "senior-dev-1",
+        id: "project-manager",
         firstName: "Konika",
         lastInitial: "Akter",
         role: "Project Manager",
-        bio: "Laravel and React specialist. Has shipped 30+ admin dashboards and internal tools.",
-        imageUrl: "/images/team/founder.webp",
+        bio: "Project Manager with experience leading 200+ successful projects, ensuring efficient execution, strong team collaboration, and client satisfaction.",
+        imageUrl: "/images/team/project-manager.webp",
         visibility: {
             showImage: true ,
             showFullName: false,
@@ -123,12 +105,12 @@ export const TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
         isCoFounder:false
     },
     {
-        id: "senior-dev-1",
+        id: "client-relationship-executive",
         firstName: "Tanjum",
-        lastInitial: "Ruponti",
+        lastInitial: "Ruponty",
         role: "Client Relationship Executive",
-        bio: "Laravel and React specialist. Has shipped 30+ admin dashboards and internal tools.",
-        imageUrl: "/images/team/founder.webp",
+        bio: "Client Relationship Executive skilled in building strong client relationships, handling communications, and ensuring customer satisfaction through effective support and issue resolution.",
+        imageUrl: "/images/team/ruponty.webp",
         visibility: {
             showImage: true ,
             showFullName: false,
@@ -141,12 +123,12 @@ export const TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
         isCoFounder:false
     },
     {
-        id: "senior-dev-1",
-        firstName: "Aonkon",
-        lastInitial: "Ratul",
+        id: "front-end-engineer",
+        firstName: "Jannat",
+        lastInitial: "Mahmud Aongkon",
         role: "Front End Engineer",
-        bio: "Laravel and React specialist. Has shipped 30+ admin dashboards and internal tools.",
-        imageUrl: "/images/team/founder.webp",
+        bio: "Front-End Engineer skilled in React.js and Next.js, delivering high-performance, responsive web applications. Completed 200+ projects with a focus on clean code and great user experience.",
+        imageUrl: "/images/team/ratul.webp",
         visibility: {
             showImage: true ,
             showFullName: false,
@@ -159,12 +141,12 @@ export const TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
         isCoFounder:false
     },
     {
-        id: "senior-dev-1",
-        firstName: "JH",
+        id: "ui-ux-developer",
+        firstName: "Kawser Ahmed ",
         lastInitial: "Prottoy",
         role: "UX/UI Developer",
-        bio: "Laravel and React specialist. Has shipped 30+ admin dashboards and internal tools.",
-        imageUrl: "/images/team/founder.webp",
+        bio: "UI/UX Designer focused on crafting clean, user-friendly, and visually engaging interfaces with strong attention to usability and user experience.",
+        imageUrl: "/images/team/prottoy.webp",
         visibility: {
             showImage: true ,
             showFullName: false,

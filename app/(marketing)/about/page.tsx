@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react"
 import { BeliefsGrid } from "@/components/about/BeliefsGrid"
 import { FounderSection } from "@/components/about/FounderSection"
 import { CoFounderSection } from "@/components/about/CoFounderSection"
+import { FounderCoFounderSection } from "@/components/about/FounderCoFounderSection"
 import { TeamGrid } from "@/components/about/TeamGrid"
 import { WorldMap } from "@/components/about/WorldMap"
 import { JsonLd } from "@/components/shared/JsonLd"
@@ -180,11 +181,15 @@ export default function AboutPage(): React.JSX.Element {
                 </div>
             </section>
 
+            {/* FOUNDER AND CO FOUNDER SECTION */}
+
+            <FounderCoFounderSection />
+
             {/* FOUNDER */}
-            <FounderSection />
+            {/* <FounderSection /> */}
 
             {/* CO FOUNDER */}
-            <CoFounderSection />
+            {/* <CoFounderSection /> */}
 
             {/* TEAM (renders only if non-founder members exist) */}
             <TeamGrid />
