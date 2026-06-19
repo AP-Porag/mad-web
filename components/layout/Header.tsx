@@ -46,15 +46,16 @@ export function Header(): React.ReactElement {
                         <ResourcesDropdown />
                         <NavigationMenuItem>
                             <NavigationMenuLink asChild>
-                                <Link
-                                    href="/about"
-                                    className={cn(
-                                        navigationMenuTriggerStyle(),
-                                        "bg-transparent text-sm",
-                                    )}
-                                >
-                                    About
-                                </Link>
+                                {/*<Link*/}
+                                {/*    href="/about"*/}
+                                {/*    className={cn(*/}
+                                {/*        navigationMenuTriggerStyle(),*/}
+                                {/*        "bg-transparent text-sm",*/}
+                                {/*    )}*/}
+                                {/*>*/}
+                                {/*    About*/}
+                                {/*</Link>*/}
+                                <a href="/about" className={cn(navigationMenuTriggerStyle(), "bg-transparent text-sm")}>About</a>
                             </NavigationMenuLink>
                         </NavigationMenuItem>
                         <NavigationMenuItem>
