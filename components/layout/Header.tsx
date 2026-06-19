@@ -46,42 +46,29 @@ export function Header(): React.ReactElement {
                         <NavigationMenuItem>
                             <NavigationMenuLink asChild>
                                 <Link
-                                    href="/contact"
+                                    href="/about"
                                     className={cn(
                                         navigationMenuTriggerStyle(),
                                         "bg-transparent text-sm",
                                     )}
                                 >
-                                    Contact
+                                    About
                                 </Link>
                             </NavigationMenuLink>
                         </NavigationMenuItem>
-                        <NavigationMenuItem>
-                            <NavigationMenuLink asChild>
-                                <Link
-                                    href="/process"
-                                    className={cn(
-                                        navigationMenuTriggerStyle(),
-                                        "bg-transparent text-sm",
-                                    )}
-                                >
-                                    Process
-                                </Link>
-                            </NavigationMenuLink>
-                        </NavigationMenuItem>
-                        <NavigationMenuItem>
-                            <NavigationMenuLink asChild>
-                                <Link
-                                    href="/aboutpage"
-                                    className={cn(
-                                        navigationMenuTriggerStyle(),
-                                        "bg-transparent text-sm",
-                                    )}
-                                >
-                                    About page
-                                </Link>
-                            </NavigationMenuLink>
-                        </NavigationMenuItem>
+                        {/*<NavigationMenuItem>*/}
+                        {/*    <NavigationMenuLink asChild>*/}
+                        {/*        <Link*/}
+                        {/*            href="/contact"*/}
+                        {/*            className={cn(*/}
+                        {/*                navigationMenuTriggerStyle(),*/}
+                        {/*                "bg-transparent text-sm",*/}
+                        {/*            )}*/}
+                        {/*        >*/}
+                        {/*            Contact*/}
+                        {/*        </Link>*/}
+                        {/*    </NavigationMenuLink>*/}
+                        {/*</NavigationMenuItem>*/}
                     </NavigationMenuList>
                 </NavigationMenu>
 
