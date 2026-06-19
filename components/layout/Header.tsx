@@ -1,4 +1,5 @@
 // // components/layout/Header.tsx
+//about link doesn't showing
 import Link from "next/link"
 
 import { Logo } from "@/components/shared/Logo"
