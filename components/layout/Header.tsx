@@ -44,27 +44,17 @@ export function Header(): React.ReactElement {
                         <ProductsDropdown />
                         <ResourcesDropdown />
                         <NavigationMenuItem>
-                            <Link
-                                href="/about"
-                                className={cn(
-                                    navigationMenuTriggerStyle(),
-                                    "bg-transparent text-sm",
-                                    "border-2 border-red-500 !block" // Debug border
-                                )}
-                            >
-                                About
-                            </Link>
-                            {/*<NavigationMenuLink asChild>*/}
-                            {/*    <Link*/}
-                            {/*        href="/about"*/}
-                            {/*        className={cn(*/}
-                            {/*            navigationMenuTriggerStyle(),*/}
-                            {/*            "bg-transparent text-sm",*/}
-                            {/*        )}*/}
-                            {/*    >*/}
-                            {/*        About*/}
-                            {/*    </Link>*/}
-                            {/*</NavigationMenuLink>*/}
+                            <NavigationMenuLink asChild>
+                                <Link
+                                    href="/about"
+                                    className={cn(
+                                        navigationMenuTriggerStyle(),
+                                        "bg-transparent text-sm",
+                                    )}
+                                >
+                                    About
+                                </Link>
+                            </NavigationMenuLink>
                         </NavigationMenuItem>
                         <NavigationMenuItem>
                             <NavigationMenuLink asChild>
@@ -76,6 +66,19 @@ export function Header(): React.ReactElement {
                                     )}
                                 >
                                     Contact
+                                </Link>
+                            </NavigationMenuLink>
+                        </NavigationMenuItem>
+                        <NavigationMenuItem>
+                            <NavigationMenuLink asChild>
+                                <Link
+                                    href="/process"
+                                    className={cn(
+                                        navigationMenuTriggerStyle(),
+                                        "bg-transparent text-sm",
+                                    )}
+                                >
+                                    Process
                                 </Link>
                             </NavigationMenuLink>
                         </NavigationMenuItem>
