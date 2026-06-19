@@ -46,13 +46,13 @@ export function Header(): React.ReactElement {
                         <NavigationMenuItem>
                             <NavigationMenuLink asChild>
                                 <Link
-                                    href="/about"
+                                    href="/aboutpage"
                                     className={cn(
                                         navigationMenuTriggerStyle(),
                                         "bg-transparent text-sm",
                                     )}
                                 >
-                                    About
+                                    About page
                                 </Link>
                             </NavigationMenuLink>
                         </NavigationMenuItem>
