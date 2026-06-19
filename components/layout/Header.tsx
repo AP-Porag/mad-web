@@ -1,5 +1,4 @@
 // // components/layout/Header.tsx
-//about link doesn't showing
 import Link from "next/link"
 
 import { Logo } from "@/components/shared/Logo"
@@ -47,28 +46,28 @@ export function Header(): React.ReactElement {
                         <NavigationMenuItem>
                             <NavigationMenuLink asChild>
                                 <Link
-                                    href="/process"
+                                    href="/about"
                                     className={cn(
                                         navigationMenuTriggerStyle(),
                                         "bg-transparent text-sm",
                                     )}
                                 >
-                                    Process
+                                    About
                                 </Link>
                             </NavigationMenuLink>
                         </NavigationMenuItem>
                         <NavigationMenuItem>
-                            {/*<NavigationMenuLink asChild>*/}
-                            {/*    <Link*/}
-                            {/*        href="/contact"*/}
-                            {/*        className={cn(*/}
-                            {/*            navigationMenuTriggerStyle(),*/}
-                            {/*            "bg-transparent text-sm",*/}
-                            {/*        )}*/}
-                            {/*    >*/}
-                            {/*        Contact*/}
-                            {/*    </Link>*/}
-                            {/*</NavigationMenuLink>*/}
+                            <NavigationMenuLink asChild>
+                                <Link
+                                    href="/contact"
+                                    className={cn(
+                                        navigationMenuTriggerStyle(),
+                                        "bg-transparent text-sm",
+                                    )}
+                                >
+                                    Contact
+                                </Link>
+                            </NavigationMenuLink>
                         </NavigationMenuItem>
                     </NavigationMenuList>
                 </NavigationMenu>
