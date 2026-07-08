@@ -1,20 +1,15 @@
-// app/(internal)/hosting-packages/[clientToken]/opengraph-image.tsx
+// app/(internal)/hosting-packages/[clientToken]/og/route.tsx
 import { ImageResponse } from "next/og"
 
-import { getClientByToken } from "@/lib/clients"
+import { CLIENTS } from "@/content/clients"
 
-export const runtime = "nodejs"
-export const alt = "Your managed hosting & server maintenance plan — Mad Brain"
-export const size = { width: 1200, height: 630 }
-export const contentType = "image/png"
-
-interface OgProps {
+interface RouteContext {
     params: Promise<{ clientToken: string }>
 }
 
-export default async function Image({ params }: OgProps): Promise<ImageResponse> {
+export async function GET(_request: Request, { params }: RouteContext): Promise<ImageResponse> {
     const { clientToken } = await params
-    const client = await getClientByToken(clientToken)
+    const client = CLIENTS.find((c) => c.token === clientToken)
     const firstName = client?.firstName ?? "there"
     const projectName = client?.projectName ?? "your project"
 
@@ -28,11 +23,12 @@ export default async function Image({ params }: OgProps): Promise<ImageResponse>
                     flexDirection: "column",
                     justifyContent: "space-between",
                     backgroundColor: "#FAFAF7",
+                    backgroundImage:
+                        "radial-gradient(circle at 85% 15%, rgba(255, 85, 0, 0.18) 0%, rgba(255, 85, 0, 0.08) 30%, rgba(250, 250, 247, 0) 60%)",
                     padding: "72px",
                     fontFamily: "monospace",
                 }}
             >
-                {/* Brand mark + wordmark */}
                 <div style={{ display: "flex", alignItems: "center", gap: "18px" }}>
                     <div
                         style={{
@@ -56,10 +52,10 @@ export default async function Image({ params }: OgProps): Promise<ImageResponse>
                     </div>
                 </div>
 
-                {/* Main content */}
                 <div style={{ display: "flex", flexDirection: "column" }}>
                     <div
                         style={{
+                            display: "flex",
                             fontSize: "22px",
                             fontWeight: 600,
                             letterSpacing: "2px",
@@ -81,20 +77,19 @@ export default async function Image({ params }: OgProps): Promise<ImageResponse>
                             color: "#0A0E1A",
                         }}
                     >
-                        <span>Managed hosting &amp; server</span>
-                        <span>
+                        <span style={{ display: "flex" }}>Managed hosting &amp; server</span>
+                        <span style={{ display: "flex", flexWrap: "wrap" }}>
                             maintenance for {projectName}
                             <span style={{ color: "#FF5500" }}>.</span>
                         </span>
                     </div>
                 </div>
 
-                {/* Footer meta */}
-                <div style={{ fontSize: "26px", color: "#6B7280" }}>
+                <div style={{ display: "flex", fontSize: "26px", color: "#6B7280" }}>
                     Hosted, secured, and maintained end to end.
                 </div>
             </div>
         ),
-        { ...size },
+        { width: 1200, height: 630 },
     )
 }

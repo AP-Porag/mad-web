@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
             type: "website",
             images: [
                 client
-                    ? { url: `${SITE.url}/hosting-packages/${client.token}/opengraph-image`, width: 1200, height: 630 }
+                    ? { url: `${SITE.url}/hosting-packages/${client.token}/og`, width: 1200, height: 630 }
                     : { url: "/og/og-default.webp", width: 1200, height: 630 },
             ],
         },
@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
             title,
             images: [
                 client
-                    ? `${SITE.url}/hosting-packages/${client.token}/opengraph-image`
+                    ? `${SITE.url}/hosting-packages/${client.token}/og`
                     : "/og/og-default.webp",
             ],
         },
