@@ -25,8 +25,8 @@ export const SITE: SiteConfig = {
     name: "Mad Brain",
     url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://madbrain.dev",
     description:
-        "Mad Brain is a focused software studio building custom databases, dashboards, SaaS MVPs, and AI integrations for growing businesses.",
-    tagline: "Custom software for growing businesses.",
+        "Mad Brain is a focused studio of senior developers shipping custom databases, dashboards, and SaaS products across full-stack, AI, and infrastructure.",
+    tagline: "Custom software development studio.",
     ogImage: "/og/og-home.webp",
     founder: "Asraf Porag",
     founderRole: "Founder & Lead Engineer",

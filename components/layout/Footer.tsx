@@ -51,7 +51,7 @@ export function Footer(): React.ReactElement {
                             {/*madbrain<span className="text-accent">.</span>dev*/}
                         </p>
                         <p className="mt-3 max-w-sm text-sm text-muted-foreground">
-                            Custom software for growing businesses. Senior developers.
+                            Custom software development studio. Senior developers.
                             Direct work.
                         </p>
                     </div>

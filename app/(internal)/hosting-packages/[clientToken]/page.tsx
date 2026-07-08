@@ -5,7 +5,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 
 import { format } from "date-fns"
-import { ArrowRight, CalendarClock, Mail } from "lucide-react"
+import {ArrowRight, CalendarClock, Check, Mail} from "lucide-react"
 
 import HostingPackagesContent from "@/components/payments/HostingPackagesContent"
 import PaymentInstructions from "@/components/payments/PaymentInstructions"
@@ -23,19 +23,37 @@ interface PageProps {
     searchParams: Promise<{ renew?: string }>
 }
 
-export function generateMetadata(): Metadata {
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+    const { clientToken } = await params
+    const client = await getClientByToken(clientToken)
+
+    const projectName = client?.projectName ?? "your project"
+    const title = `${projectName} — Managed hosting & server maintenance plan`
+
     return {
-        title: "Your managed hosting plan",
+        title,
         description: "Your personalized Mad Brain managed hosting plan, pricing, and payment details.",
         robots: { index: false, follow: false },
         alternates: { canonical: `${SITE.url}/hosting-packages` },
         openGraph: {
-            title: "Your managed hosting plan — Mad Brain",
-            description: "Your personalized managed hosting plan and payment details.",
+            title,
+            description: "Your personalized Mad Brain managed hosting plan, pricing, and payment details.",
             type: "website",
-            images: [{ url: "/og/og-default.webp", width: 1200, height: 630 }],
+            images: [
+                client
+                    ? { url: `${SITE.url}/hosting-packages/${client.token}/opengraph-image`, width: 1200, height: 630 }
+                    : { url: "/og/og-default.webp", width: 1200, height: 630 },
+            ],
         },
-        twitter: { card: "summary_large_image", title: "Your managed hosting plan — Mad Brain" },
+        twitter: {
+            card: "summary_large_image",
+            title,
+            images: [
+                client
+                    ? `${SITE.url}/hosting-packages/${client.token}/opengraph-image`
+                    : "/og/og-default.webp",
+            ],
+        },
     }
 }
 
@@ -81,6 +99,7 @@ export default async function ClientHostingPage({ params, searchParams }: PagePr
                 clientToken={client.token}
                 prefillWhatsapp={client.whatsapp}
                 prefillEmail={client.email}
+                accountLinkToken={isRenewing ? client.token : undefined}
                 banner={
                     <header className="max-w-2xl">
                         <p className="text-xs font-medium uppercase tracking-wider text-accent">Prepared for you</p>
@@ -122,7 +141,7 @@ export default async function ClientHostingPage({ params, searchParams }: PagePr
             <header className="max-w-2xl">
                 <p className="text-xs font-medium uppercase tracking-wider text-accent">Your account</p>
                 <h1 className="mt-3 font-mono text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-                    Hi {client.firstName} — here&apos;s your Mad Brain hosting plan
+                    Hi {client.firstName+' '} — here&apos;s your managed hosting & server maintenance plan for project Blueprint
                     <span className="text-accent">.</span>
                 </h1>
                 {client.companyName ? (
@@ -206,7 +225,7 @@ export default async function ClientHostingPage({ params, searchParams }: PagePr
                             <dd className="mt-1 text-sm text-foreground">{fmt(term.endDate)}</dd>
                         </div>
                         <div>
-                            <dt className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Renews</dt>
+                            <dt className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Next billing</dt>
                             <dd className="mt-1 text-sm text-foreground">{fmt(term.nextRenewal)}</dd>
                         </div>
                     </dl>
@@ -260,9 +279,9 @@ export default async function ClientHostingPage({ params, searchParams }: PagePr
                                         className={cn(
                                             "rounded-full px-2 py-0.5 text-xs font-medium capitalize",
                                             inv.status === "paid"
-                                                ? "bg-accent/10 text-accent"
+                                                ? "bg-green-500/10 text-green-700"
                                                 : inv.status === "pending"
-                                                    ? "border border-border text-foreground"
+                                                    ? "bg-accent/10 text-accent"
                                                     : "bg-muted text-muted-foreground",
                                         )}
                                     >
@@ -294,8 +313,9 @@ export default async function ClientHostingPage({ params, searchParams }: PagePr
                 </div>
             </section >
 
-            <p className="mt-12 text-center text-xs text-muted-foreground">
-                Managed by Mad Brain — a custom software development studio. Focused. Senior. Shipping.
+            <p className="mt-10 flex items-center justify-center gap-2 text-center text-xs text-muted-foreground">
+                <Check className="h-3.5 w-3.5 text-accent" strokeWidth={1.5} aria-hidden="true" />
+                Your software, hosted and managed end to end by Mad Brain.
             </p>
         </div >
     )

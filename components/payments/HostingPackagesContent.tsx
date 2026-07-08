@@ -18,7 +18,7 @@ import {
   Settings,
   Wrench,
   Zap,
-  type LucideIcon,
+  type LucideIcon, ArrowLeft,
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -43,6 +43,7 @@ import {
   WHATS_NOT_INCLUDED,
   type PlanId,
 } from "@/content/hostingPackages"
+import Link from "next/link";
 
 interface HostingPackagesContentProps {
   banner?: ReactNode
@@ -50,6 +51,7 @@ interface HostingPackagesContentProps {
   clientToken?: string
   prefillWhatsapp?: string
   prefillEmail?: string
+  accountLinkToken?: string
 }
 
 const ICONS: Record<string, LucideIcon> = {
@@ -81,6 +83,7 @@ export default function HostingPackagesContent({
   clientToken,
   prefillWhatsapp,
   prefillEmail,
+                                                 accountLinkToken
 }: HostingPackagesContentProps): JSX.Element {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
@@ -369,11 +372,24 @@ export default function HostingPackagesContent({
         </div>
       </section >
 
+      {/* Back to account — only rendered when a token is passed (i.e. on the renew view) */}
+      {accountLinkToken ? (
+          <div className="mt-12 text-center">
+            <Link
+                href={`/hosting-packages/${accountLinkToken}`}
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-background px-5 py-3 text-sm font-medium text-foreground transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+            >
+              <ArrowLeft className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+              View your current plan &amp; invoices
+            </Link>
+          </div>
+      ) : null}
+
       {/* Closing */}
-      < p className="mt-12 flex items-center justify-center gap-2 text-center text-xs text-muted-foreground" >
-        <Check className={cn("h-3.5 w-3.5 text-accent")} strokeWidth={1.5} aria-hidden="true" />
-        Managed by Mad Brain — a custom software development studio.Focused.Senior.Shipping.
-      </p >
+      <p className="mt-10 flex items-center justify-center gap-2 text-center text-xs text-muted-foreground">
+        <Check className="h-3.5 w-3.5 text-accent" strokeWidth={1.5} aria-hidden="true" />
+        Your software, hosted and managed end to end by Mad Brain.
+      </p>
     </div >
   )
 }
