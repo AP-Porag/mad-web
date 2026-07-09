@@ -98,7 +98,7 @@ export const CLIENTS: readonly ClientRecord[] = [
     token: "b7e1d4a09f2c3e5d8a6b4c2f1e0d9c8b",
     firstName: "Simon",
     companyName: "Blueprint Talent",
-    projectName: "Blueprint",
+    projectName: "Blueprint Talent",
     email: "Don@specialrecruitingprojects.com",
     whatsapp: "+14049188100",
     country: "United States",
