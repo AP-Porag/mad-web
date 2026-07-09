@@ -10,7 +10,7 @@ export function generateMetadata(): Metadata {
         title: "Managed hosting & maintenance",
         description:
             "Fully managed hosting and maintenance for Mad Brain clients with shipped projects. A complete managed environment, not just hosting space. Pick the rhythm that fits.",
-        robots: { index: false, follow: false },
+        robots: { index: true, follow: false },
         alternates: { canonical: `${SITE.url}/hosting-packages` },
         openGraph: {
             title: "Managed hosting & maintenance — Mad Brain",
