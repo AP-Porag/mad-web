@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
         title,
         description: "Your personalized Mad Brain managed hosting plan, pricing, and payment details.",
         robots: { index: true, follow: false },
-        alternates: { canonical: `${SITE.url}/hosting-packages` },
+        alternates: { canonical: `${SITE.url}/hosting-packages/${clientToken}` },
         openGraph: {
             title,
             description: "Your personalized Mad Brain managed hosting plan, pricing, and payment details.",
