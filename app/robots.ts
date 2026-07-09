@@ -11,8 +11,6 @@ export default function robots(): MetadataRoute.Robots {
                 allow: "/",
                 disallow: [
                     "/api/",
-                    "/hosting-packages",
-                    "/hosting-packages/",
                     "/tools/project-cost-estimator/sent",
                     "/tools/project-cost-estimator/adjust",
                     "/book/",
