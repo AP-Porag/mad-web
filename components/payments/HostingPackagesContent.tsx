@@ -21,9 +21,9 @@ import {
   type LucideIcon, ArrowLeft,
 } from "lucide-react"
 
-import { cn } from "@/lib/utils"
 import PackageCard from "@/components/payments/PackageCard"
 import PlanSelector from "@/components/payments/PlanSelector"
+import PlanComparison from "@/components/payments/PlanComparison"
 import {
   ACCOUNT_BENEFITS,
   BACKUP_COPY,
@@ -48,6 +48,7 @@ import Link from "next/link";
 interface HostingPackagesContentProps {
   banner?: ReactNode
   clientName?: string
+  projectName?: string
   clientToken?: string
   prefillWhatsapp?: string
   prefillEmail?: string
@@ -80,6 +81,7 @@ function Glyph({ name, className }: { name: string; className: string }): JSX.El
 export default function HostingPackagesContent({
   banner,
   clientName,
+    projectName,
   clientToken,
   prefillWhatsapp,
   prefillEmail,
@@ -121,6 +123,8 @@ export default function HostingPackagesContent({
           </a>
         </div>
       </section >
+
+      <PlanComparison clientName={clientName} projectName={projectName} />
 
       {/* How pricing works */}
       < section className="mt-20 grid gap-10 lg:grid-cols-2" aria-label="How pricing works" >

@@ -96,6 +96,7 @@ export default async function ClientHostingPage({ params, searchParams }: PagePr
         return (
             <HostingPackagesContent
                 clientName={client.firstName}
+                projectName={client.projectName}
                 clientToken={client.token}
                 prefillWhatsapp={client.whatsapp}
                 prefillEmail={client.email}
