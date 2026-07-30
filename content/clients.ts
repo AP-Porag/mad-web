@@ -61,7 +61,7 @@ export interface ClientRecord {
 // ---------------------------------------------------------------------------
 // STATIC CLIENT DATA (now). Migrate to the `clients` collection in MongoDB
 // later by editing /lib/clients.ts only — this file's shape becomes the
-// document shape, so nothing downstream changes.
+// document shape, so nothing downstream changes
 //
 // To add a client: copy a block, change the fields, generate a fresh token.
 // ---------------------------------------------------------------------------
