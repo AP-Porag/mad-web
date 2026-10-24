@@ -129,6 +129,26 @@ export const CLIENTS: readonly ClientRecord[] = [
     createdAt: "2026-07-31T00:00:00.000Z",
     updatedAt: "2026-07-31T00:00:00.000Z",
   },
+  {
+    id: "client_hilight_football",
+    token: "p2LBf1OQzAPmkBTmDzbyeX5hgAsW3gL1",
+    firstName: "Lucas",
+    lastName: "Lanna",
+    companyName: "Hilight Football",
+    projectName: "Hilight Football",
+    email: "lucas.lanna@hotmail.com",
+    whatsapp: "+5521981677262",
+    country: "France",
+    paymentMethod: "manual_wire",
+    currentTerm: null,
+    history: [],
+    invoices: [],
+    showOffer: true, // manual override — force the banner on anytime
+    renewalNoticeDays: 60, // optional per-client window; defaults to 60
+    notes: "Prospect. Pre-fill contact, show selector.",
+    createdAt: "2026-10-25T00:00:00.000Z",
+    updatedAt: "2026-10-25T00:00:00.000Z",
+  },
 
   // Example B — an active client. Their page shows their current plan,
   // payment instructions, and invoice history. Note the FROZEN rate in the
