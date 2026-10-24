@@ -123,7 +123,7 @@ export const CLIENTS: readonly ClientRecord[] = [
     currentTerm: null,
     history: [],
     invoices: [],
-    showOffer: true, // manual override — force the banner on anytime
+    showOffer: true, // manual override — force the banner on anytime...
     renewalNoticeDays: 60, // optional per-client window; defaults to 60
     notes: "Prospect. Pre-fill contact, show selector.",
     createdAt: "2026-07-31T00:00:00.000Z",
