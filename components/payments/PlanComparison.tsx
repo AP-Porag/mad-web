@@ -1,9 +1,9 @@
 // components/payments/PlanComparison.tsx
 "use client"
 
-import { Fragment, type JSX } from "react"
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type JSX } from "react"
 
-import { Check, Download, Minus } from "lucide-react"
+import { Check, Copy, Download, Mail, MessageCircle, Minus, Printer, Send, Share2 } from "lucide-react"
 import {
     Document,
     Page,
@@ -35,9 +35,20 @@ interface ComparisonGroup {
     rows: ComparisonRow[]
 }
 
+interface TermClause {
+    title: string
+    body: string
+}
+
 interface PlanComparisonProps {
     clientName?: string
     projectName?: string
+}
+
+// Monthly add-on prices for capacity upgrades (USD). Adjust here; the terms update automatically.
+const CAPACITY_ADDONS = {
+    tier2: 25,
+    tier3: 50,
 }
 
 function buildGroups(): ComparisonGroup[] {
@@ -74,7 +85,11 @@ function buildGroups(): ComparisonGroup[] {
         {
             title: "Managed environment (every plan)",
             rows: [
-                { label: "Dedicated server, deployment & config", values: allYes() },
+                {
+                    label: "Isolated environment with reserved resources",
+                    hint: "Includes deployment & configuration",
+                    values: allYes(),
+                },
                 { label: "SSL, firewall & server hardening", values: allYes() },
                 { label: "Monitoring, updates & bug fixing", values: allYes() },
                 { label: "Weekly backups", values: allYes() },
@@ -113,6 +128,73 @@ function allYes(): Record<string, boolean> {
     return { flexible: true, annual: true, biennial: true }
 }
 
+function buildTerms(projectName: string | undefined): TermClause[] {
+    const platform = projectName ?? "your platform"
+
+    return [
+        {
+            title: "What this quotation covers",
+            body: `This is a quotation for hosting management and administration of ${platform} only. It is not a quotation for continuous development and does not include it. Development work is scoped and priced separately.`,
+        },
+        {
+            title: "Your isolated environment",
+            body: `${platform} runs in its own isolated environment with reserved CPU and memory. Its code, database and files are kept separate from every other project, and no other client can access them.`,
+        },
+        {
+            title: "Included in every plan",
+            body: "Server provisioning and configuration of your environment; deployment of releases you approve; operating system and security updates; SSL, firewall and server hardening; weekly backups; and infrastructure-level troubleshooting. Extra features per plan are listed in the comparison table.",
+        },
+        {
+            title: "Monitoring, reports and notifications",
+            body: `${platform} is monitored automatically around the clock. You get a client dashboard showing your platform's status, usage against its capacity tier, deployments, backups, and all your billing details and invoices; a monthly health report by email covering uptime, usage, backups, updates applied and our recommendations; and automatic notifications if the platform goes down, when it is back up, and when usage approaches its capacity. Notifications are sent by email, and also by Telegram if you share your Telegram account with us.`,
+        },
+        {
+            title: "What \"bug fixing\" means",
+            body: "Fixing problems at the infrastructure level: the server environment, web server, database service, queues, scheduled tasks, SSL, the DNS records we manage, and the deployment pipeline. Bugs in the application's code, new features, and design or content changes are development work and are billed separately.",
+        },
+        {
+            title: "Not included",
+            body: "Application code changes and new features; UI, design and content work; SEO and marketing; setting up new third-party services after launch; legal or privacy compliance advice (for example GDPR or LGPD); support for the platform's end users; and migrations beyond the standard handover described under \"Ownership and handover\".",
+        },
+        {
+            title: "Capacity and upgrades",
+            body: `Every plan starts on Capacity Tier 1, sized for launch and early growth. We track your platform's usage against its tier. If CPU or memory stays above 70% for 7 days, or storage goes above 80%, you receive an email with a usage report and our recommendation. Upgrades happen only with your written approval: Capacity Tier 2 adds $${CAPACITY_ADDONS.tier2}/month and Capacity Tier 3 adds $${CAPACITY_ADDONS.tier3}/month to your plan. On Annual and Biennial plans, the add-on is billed for the remaining months of the term. There are never any automatic charges.`,
+        },
+        {
+            title: "Third-party services and media",
+            body: "Services such as Cloudflare, Twilio, Stripe and Resend run under your own accounts. Their usage fees (messages, storage, transactions, emails) are paid by you directly to those providers. Images and video files are stored in your own cloud storage (e.g. Cloudflare). Where a provider supports it, you give us team or member access, so you don't need to share passwords or one-time codes for each task.",
+        },
+        {
+            title: "Backups and restores",
+            body: "Weekly backups on every plan; daily off-site backups with a rolling 3-day history on Annual and Biennial. We restore from the latest available backup, so data created after that backup cannot be recovered. Restores after an infrastructure failure are always included. Restores requested because of a mistake made inside the app are included up to once per month.",
+        },
+        {
+            title: "Response times and uptime",
+            body: "Platform down or critical: we start work within 4 hours, any day. Other requests: within 1 business day (Monday-Friday, Bangladesh time, GMT+6). We aim for 99.5% monthly uptime, excluding scheduled maintenance and outages at hosting or third-party providers. This is a target, not a financial guarantee.",
+        },
+        {
+            title: "Scheduled maintenance",
+            body: "Planned work that may cause downtime is announced by email at least 24 hours in advance and done during low-traffic hours where possible. Urgent security patches may be applied immediately.",
+        },
+        {
+            title: "Ownership and handover",
+            body: "You own your code, data and domain. If you leave, we hand over the code, a full database export, the latest backups and the credentials for your own services within 7 days. No lock-in.",
+        },
+        {
+            title: "Your responsibilities",
+            body: "Keeping your own account logins secure (domain, email, Stripe, Twilio, Cloudflare and others), approving releases, and paying third-party bills on time. Issues caused by changes made by anyone outside Mad Brain are fixed as billable work.",
+        },
+        {
+            title: "Payment, term and cancellation",
+            body: "Invoices are sent by email and shown in your client dashboard, and can be paid using the methods listed on each invoice. Flexible: paid monthly in advance; cancel any time before the next billing date. Annual and Biennial: paid once upfront and non-refundable after setup; if you stop early, the service continues until the end of the paid term. The one-time setup fee covers the initial setup and migration once. Renewal is at the rate in effect at renewal time.",
+        },
+        {
+            title: "Changes to this scope",
+            body: "Anything not listed here is out of scope. Any change to the scope is agreed in writing (email or WhatsApp) before work starts.",
+        },
+    ]
+}
+
 // ---------------------------------------------------------------------------
 // PDF
 // ---------------------------------------------------------------------------
@@ -146,6 +228,12 @@ const s = StyleSheet.create({
     cellHi: { width: "22%", paddingVertical: 7, textAlign: "center", justifyContent: "center", alignItems: "center", flexDirection: "row", backgroundColor: C.tint },
     hint: { fontSize: 7, color: C.muted, marginTop: 1 },
     footer: { marginTop: 22, fontSize: 8, color: C.muted, lineHeight: 1.5 },
+    termsWrap: { borderTopWidth: 1, borderTopColor: C.border, paddingTop: 10 },
+    termRow: { flexDirection: "row", marginBottom: 8 },
+    termNum: { width: 20, fontSize: 9, fontFamily: "Helvetica-Bold", color: C.accent },
+    termContent: { flex: 1 },
+    termHead: { fontSize: 9, fontFamily: "Helvetica-Bold", marginBottom: 2 },
+    termText: { fontSize: 8.5, lineHeight: 1.45, color: C.ink },
 })
 
 function PdfMark({ on }: { on: boolean }): JSX.Element {
@@ -183,22 +271,30 @@ function PdfCell({ value, highlight }: { value: CellValue; highlight: boolean })
     )
 }
 
+function PdfHeader(): JSX.Element {
+    return (
+        <View style={s.headerBar}>
+            <Text style={s.mark}>M</Text>
+            <Text style={s.wordmark}>madbrain.dev</Text>
+        </View>
+    )
+}
+
 function ComparisonPdf({
                            groups,
+                           terms,
                            clientName,
                            projectName,
                        }: {
     groups: ComparisonGroup[]
+    terms: TermClause[]
     clientName?: string
     projectName?: string
 }): JSX.Element {
     return (
         <Document>
             <Page size="A4" style={s.page}>
-                <View style={s.headerBar}>
-                    <Text style={s.mark}>M</Text>
-                    <Text style={s.wordmark}>madbrain.dev</Text>
-                </View>
+                <PdfHeader />
 
                 <Text style={s.title}>Managed hosting & server maintenance — plan comparison</Text>
                 <Text style={s.sub}>
@@ -240,7 +336,35 @@ function ComparisonPdf({
                 <Text style={s.footer}>
                     Managed by Mad Brain — a custom software development studio. Prices renew at the rate in effect at
                     renewal time; there is no long-term price guarantee beyond your current term. Advanced features run
-                    on trusted platforms under your own free-tier accounts — you own your data, with no lock-in.
+                    on trusted platforms under your own free-tier accounts — you own your data, with no lock-in. The
+                    full scope and terms are on the next page.
+                </Text>
+            </Page>
+
+            <Page size="A4" style={s.page}>
+                <PdfHeader />
+
+                <Text style={s.title}>Scope & terms</Text>
+                <Text style={s.sub}>
+                    These terms apply to every plan in this comparison, so everyone knows exactly what is included and
+                    what is not.
+                </Text>
+
+                <View style={s.termsWrap}>
+                    {terms.map((term, index) => (
+                        <View key={term.title} style={s.termRow} wrap={false}>
+                            <Text style={s.termNum}>{index + 1}.</Text>
+                            <View style={s.termContent}>
+                                <Text style={s.termHead}>{term.title}</Text>
+                                <Text style={s.termText}>{term.body}</Text>
+                            </View>
+                        </View>
+                    ))}
+                </View>
+
+                <Text style={s.footer}>
+                    Managed by Mad Brain — a custom software development studio. Questions about this scope? Contact us
+                    before choosing a plan and we will clarify in writing.
                 </Text>
             </Page>
         </Document>
@@ -251,22 +375,178 @@ function ComparisonPdf({
 // On-screen component
 // ---------------------------------------------------------------------------
 
+const secondaryButton =
+    "inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+
+const menuItem =
+    "flex w-full cursor-pointer items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm text-foreground transition-colors hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
+
+type ShareTarget = "whatsapp" | "telegram" | "email"
+
 export default function PlanComparison({
                                            clientName,
                                            projectName,
                                        }: PlanComparisonProps): JSX.Element {
-    const groups = buildGroups()
+    const groups = useMemo(() => buildGroups(), [])
+    const terms = useMemo(() => buildTerms(projectName), [projectName])
+
+    const fileName = `madbrain-hosting-plans${projectName ? `-${projectName.replace(/\s+/g, "-").toLowerCase()}` : ""}.pdf`
+    const shareTitle = `Managed hosting plans${projectName ? ` for ${projectName}` : ""} — Mad Brain`
+
+    const [pdfBlob, setPdfBlob] = useState<Blob | null>(null)
+    const [shareOpen, setShareOpen] = useState(false)
+    const [copied, setCopied] = useState(false)
+    const shareRef = useRef<HTMLDivElement>(null)
+
+    const generateBlob = useCallback(
+        (): Promise<Blob> =>
+            pdf(
+                <ComparisonPdf groups={groups} terms={terms} clientName={clientName} projectName={projectName} />,
+            ).toBlob(),
+        [groups, terms, clientName, projectName],
+    )
+
+    // Prepare the PDF in the background so Share and Print respond instantly.
+    // Browsers only allow native sharing directly inside the click, not after a long await.
+    useEffect(() => {
+        let cancelled = false
+        generateBlob()
+            .then((blob) => {
+                if (!cancelled) setPdfBlob(blob)
+            })
+            .catch(() => {
+                // Falls back to generating on demand.
+            })
+        return () => {
+            cancelled = true
+        }
+    }, [generateBlob])
+
+    // Close the share menu on outside click or Escape.
+    useEffect(() => {
+        if (!shareOpen) return
+
+        function onPointerDown(event: MouseEvent): void {
+            if (shareRef.current && !shareRef.current.contains(event.target as Node)) setShareOpen(false)
+        }
+        function onKeyDown(event: KeyboardEvent): void {
+            if (event.key === "Escape") setShareOpen(false)
+        }
+
+        document.addEventListener("mousedown", onPointerDown)
+        document.addEventListener("keydown", onKeyDown)
+        return () => {
+            document.removeEventListener("mousedown", onPointerDown)
+            document.removeEventListener("keydown", onKeyDown)
+        }
+    }, [shareOpen])
+
+    function getBlob(): Promise<Blob> {
+        return pdfBlob ? Promise.resolve(pdfBlob) : generateBlob()
+    }
 
     async function handleDownload(): Promise<void> {
-        const blob = await pdf(
-            <ComparisonPdf groups={groups} clientName={clientName} projectName={projectName} />,
-        ).toBlob()
+        const blob = await getBlob()
         const url = URL.createObjectURL(blob)
         const link = document.createElement("a")
         link.href = url
-        link.download = `madbrain-hosting-plans${projectName ? `-${projectName.replace(/\s+/g, "-").toLowerCase()}` : ""}.pdf`
+        link.download = fileName
         link.click()
-        URL.revokeObjectURL(url)
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    }
+
+    function handlePrint(): void {
+        const isTouchDevice = window.matchMedia("(pointer: coarse)").matches
+
+        // Phones can't print a hidden frame, so open the PDF in a new tab where the
+        // browser's own share/print menu is available. The tab is opened inside the
+        // click so it isn't blocked as a popup.
+        if (isTouchDevice) {
+            const tab = window.open("", "_blank")
+            void getBlob().then((blob) => {
+                const url = URL.createObjectURL(blob)
+                if (tab) tab.location.href = url
+                else window.location.href = url
+            })
+            return
+        }
+
+        void getBlob().then((blob) => {
+            const url = URL.createObjectURL(blob)
+            const frame = document.createElement("iframe")
+            Object.assign(frame.style, {
+                position: "fixed",
+                right: "0",
+                bottom: "0",
+                width: "0",
+                height: "0",
+                border: "0",
+            })
+            frame.src = url
+            frame.onload = () => {
+                try {
+                    frame.contentWindow?.focus()
+                    frame.contentWindow?.print()
+                } catch {
+                    window.open(url, "_blank")
+                }
+                window.setTimeout(() => {
+                    frame.remove()
+                    URL.revokeObjectURL(url)
+                }, 60000)
+            }
+            document.body.appendChild(frame)
+        })
+    }
+
+    function handleShare(): void {
+        const pageUrl = window.location.href
+
+        if (typeof navigator.share === "function") {
+            const file = pdfBlob ? new File([pdfBlob], fileName, { type: "application/pdf" }) : null
+            const canShareFile =
+                file !== null && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })
+
+            const data: ShareData =
+                canShareFile && file
+                    ? { files: [file], title: shareTitle, text: `${shareTitle} — ${pageUrl}` }
+                    : { title: shareTitle, text: shareTitle, url: pageUrl }
+
+            navigator.share(data).catch((error: unknown) => {
+                const cancelledByUser = error instanceof DOMException && error.name === "AbortError"
+                if (!cancelledByUser) setShareOpen(true)
+            })
+            return
+        }
+
+        setShareOpen((open) => !open)
+    }
+
+    function openShareTarget(target: ShareTarget): void {
+        const pageUrl = window.location.href
+        const text = `${shareTitle}: ${pageUrl}`
+        const targets: Record<ShareTarget, string> = {
+            whatsapp: `https://wa.me/?text=${encodeURIComponent(text)}`,
+            telegram: `https://t.me/share/url?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(shareTitle)}`,
+            email: `mailto:?subject=${encodeURIComponent(shareTitle)}&body=${encodeURIComponent(text)}`,
+        }
+
+        if (target === "email") window.location.href = targets.email
+        else window.open(targets[target], "_blank", "noopener,noreferrer")
+        setShareOpen(false)
+    }
+
+    function handleCopyLink(): void {
+        void navigator.clipboard
+            .writeText(window.location.href)
+            .then(() => {
+                setCopied(true)
+                window.setTimeout(() => {
+                    setCopied(false)
+                    setShareOpen(false)
+                }, 1500)
+            })
+            .catch(() => setShareOpen(false))
     }
 
     function Cell({ value, highlight }: { value: CellValue; highlight: boolean }): JSX.Element {
@@ -298,14 +578,64 @@ export default function PlanComparison({
                         extra cost. Here&apos;s everything side by side.
                     </p>
                 </div>
-                <button
-                    type="button"
-                    onClick={() => void handleDownload()}
-                    className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium transition-colors hover:border-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer bg-accent hover:bg-accent/90 text-white"
-                >
-                    <Download className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
-                    Download as PDF
-                </button>
+
+                <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+                    <button type="button" onClick={handlePrint} className={secondaryButton}>
+                        <Printer className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                        Print
+                    </button>
+
+                    <div ref={shareRef} className="relative">
+                        <button
+                            type="button"
+                            onClick={handleShare}
+                            aria-haspopup="menu"
+                            aria-expanded={shareOpen}
+                            className={secondaryButton}
+                        >
+                            <Share2 className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                            Share
+                        </button>
+
+                        {shareOpen ? (
+                            <div
+                                role="menu"
+                                aria-label="Share options"
+                                className="absolute right-0 z-20 mt-2 w-52 rounded-lg border border-border bg-background p-1 shadow-lg"
+                            >
+                                <button type="button" role="menuitem" onClick={() => openShareTarget("whatsapp")} className={menuItem}>
+                                    <MessageCircle className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+                                    WhatsApp
+                                </button>
+                                <button type="button" role="menuitem" onClick={() => openShareTarget("telegram")} className={menuItem}>
+                                    <Send className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+                                    Telegram
+                                </button>
+                                <button type="button" role="menuitem" onClick={() => openShareTarget("email")} className={menuItem}>
+                                    <Mail className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+                                    Email
+                                </button>
+                                <button type="button" role="menuitem" onClick={handleCopyLink} className={menuItem}>
+                                    {copied ? (
+                                        <Check className="h-4 w-4 text-accent" strokeWidth={2} aria-hidden="true" />
+                                    ) : (
+                                        <Copy className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} aria-hidden="true" />
+                                    )}
+                                    {copied ? "Link copied" : "Copy link"}
+                                </button>
+                            </div>
+                        ) : null}
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={() => void handleDownload()}
+                        className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium transition-colors hover:border-accent hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer bg-accent hover:bg-accent/90 text-white"
+                    >
+                        <Download className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
+                        Download as PDF
+                    </button>
+                </div>
             </div>
 
             <div className="mt-8 overflow-hidden rounded-xl border border-border">

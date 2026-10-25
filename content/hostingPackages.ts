@@ -125,15 +125,15 @@ export const PRICING_PLANS: readonly HostingPackage[] = [
 export const BASE_SERVICES: readonly BaseService[] = [
   {
     iconName: "server",
-    title: "Managed cloud environment (VPS)",
+    title: "Isolated environment with reserved resources",
     description:
-      "A dedicated environment with its own CPU, RAM, and NVMe storage. No shared neighbours slowing you down.",
+        "Your software runs in its own isolated environment with reserved CPU, RAM, and NVMe storage, kept separate from every other project. Other apps can't slow you down.",
   },
   {
     iconName: "rocket",
     title: "Full deployment & configuration",
     description:
-      "Your app set up and deployed correctly the first time. We do this on every project, whether or not the environment came from us.",
+        "Your app set up and deployed correctly the first time. We do this on every project, whether or not the environment came from us.",
   },
   {
     iconName: "globe",
@@ -159,7 +159,7 @@ export const BASE_SERVICES: readonly BaseService[] = [
     iconName: "calendarClock",
     title: "Weekly backup (free, automatic)",
     description:
-      "A once-a-week snapshot, on by default for everyone, no extra account needed. Upgrade to daily off-site backups below.",
+        "A once-a-week snapshot, on by default for everyone, no extra account needed. Upgrade to daily off-site backups below.",
   },
   {
     iconName: "activity",
@@ -221,7 +221,7 @@ export const SETUP_ADDONS: readonly SetupAddOn[] = [
     tier: "essentials",
     price: 30,
     description:
-      "A daily snapshot stored off-site as a rolling 3-day history, plus an alarm if a backup ever fails to run.",
+        "A daily snapshot stored off-site as a rolling 3-day history, plus an alarm if a backup ever fails to run.",
     benefit: "Narrows worst-case data loss from up to a week down to under a day.",
     requiresR2: true,
     isBackup: true,
@@ -319,8 +319,8 @@ export function maxSetupFor(plan: PlanId): number {
 
 export function computeSetup(plan: PlanId, selectedIds: readonly string[]): number {
   return SETUP_ADDONS.filter((addOn) => selectedIds.includes(addOn.id)).reduce(
-    (sum, addOn) => sum + addOnCost(addOn, plan),
-    0,
+      (sum, addOn) => sum + addOnCost(addOn, plan),
+      0,
   )
 }
 
@@ -337,15 +337,15 @@ export function getPlan(id: PlanId): HostingPackage {
 // ---------------------------------------------------------------------------
 
 export const PAGE_INTRO =
-  "Everything is laid out below in plain points — no fine print, no surprises — so you can decide with it all in front of you. The longer you commit, the more of the setup is free."
+    "Everything is laid out below in plain points — no fine print, no surprises — so you can decide with it all in front of you. The longer you commit, the more of the setup is free."
 
 export const READING_MINUTES = 6
 
 export const UPFRONT_RATIONALE =
-  "The lower rate on Annual and Biennial is only possible because the full term is paid upfront. Committing for the whole period lets us reserve dedicated resources for your software and plan ahead, and we hand that saving straight back to you as a lower monthly price. Flexible stays month to month with no commitment, so it costs a little more — you're paying for the freedom to stop whenever you want."
+    "The lower rate on Annual and Biennial is only possible because the full term is paid upfront. Committing for the whole period lets us reserve resources for your software and plan ahead, and we hand that saving straight back to you as a lower monthly price. Flexible stays month to month with no commitment, so it costs a little more — you're paying for the freedom to stop whenever you want."
 
 export const RENEWAL_NOTICE =
-  "Annual and Biennial plans renew at the pricing in effect at renewal time. There's no long-term price guarantee beyond your current term."
+    "Annual and Biennial plans renew at the pricing in effect at renewal time. There's no long-term price guarantee beyond your current term."
 
 export const DISCOUNT_TIERS: readonly DiscountTier[] = [
   {
@@ -384,22 +384,22 @@ export const PLAN_DEFAULTS: readonly PlanDefault[] = [
   {
     plan: "Flexible — $80/mo",
     freeAndOn:
-      "Full managed environment (deployment, SSL, firewall, hardening, version history + rollback, weekly backup, monitoring, performance, fixes, admin, updates).",
+        "Full managed environment (deployment, SSL, firewall, hardening, version history + rollback, weekly backup, monitoring, performance, fixes, admin, updates).",
     preSelectedPaid:
-      "All 7 Essentials + all 5 Premium add-ons, pre-ticked. Untick anything you don't need.",
+        "All 7 Essentials + all 5 Premium add-ons, pre-ticked. Untick anything you don't need.",
     maxSetupLabel: "Up to $215 one-time if you keep everything",
   },
   {
     plan: "Annual — $60/mo",
     freeAndOn:
-      "Full managed environment plus all 7 Essentials free — including the upgraded daily off-site backup (you just add the free R2 bucket).",
+        "Full managed environment plus all 7 Essentials free — including the upgraded daily off-site backup (you just add the free R2 bucket).",
     preSelectedPaid: "The 5 Premium add-ons, pre-ticked and deselectable.",
     maxSetupLabel: "Up to $110 one-time if you keep all Premium add-ons",
   },
   {
     plan: "Biennial — $50/mo",
     freeAndOn:
-      "Everything. Full managed environment, all Essentials, all Premium, daily off-site backup — all free.",
+        "Everything. Full managed environment, all Essentials, all Premium, daily off-site backup — all free.",
     preSelectedPaid: "Nothing to pay. Adjust freely; your setup total stays $0.",
     maxSetupLabel: "$0 setup",
   },
@@ -408,12 +408,12 @@ export const PLAN_DEFAULTS: readonly PlanDefault[] = [
 export const BACKUP_COPY = {
   weeklyTitle: "Weekly backup — free, automatic, on for every plan",
   weeklyBody:
-    "A once-a-week snapshot stored safely. Restores your app to its state from up to 7 days ago. No extra account needed, on by default for everyone.",
+      "A once-a-week snapshot stored safely. Restores your app to its state from up to 7 days ago. No extra account needed, on by default for everyone.",
   dailyTitle: "Daily off-site backup + failure alert — the upgrade",
   dailyBody:
-    "A fresh snapshot every day, kept as a rolling 3-day history, stored off-site on your own Cloudflare R2 (free 10 GB tier — plenty for a 3-day history of an app your size). Plus a dead-man's-switch alert that pings us the instant a backup ever fails. This narrows worst-case data loss from up to a week to under a day.",
+      "A fresh snapshot every day, kept as a rolling 3-day history, stored off-site on your own Cloudflare R2 (free 10 GB tier — plenty for a 3-day history of an app your size). Plus a dead-man's-switch alert that pings us the instant a backup ever fails. This narrows worst-case data loss from up to a week to under a day.",
   dailyCondition:
-    "Choosing Daily Backup uses one free Cloudflare R2 bucket on your own account (10 GB free tier). We set it up with you in a few minutes — it's your storage, on your account, so the backups belong to you, not us. Prefer not to? The free Weekly backup stays on automatically. You're never left without backups.",
+      "Choosing Daily Backup uses one free Cloudflare R2 bucket on your own account (10 GB free tier). We set it up with you in a few minutes — it's your storage, on your account, so the backups belong to you, not us. Prefer not to? The free Weekly backup stays on automatically. You're never left without backups.",
   selectedNote: "Requires a free Cloudflare R2 bucket (we'll set it up) — replaces the default weekly backup.",
   deselectedNote: "Weekly backup stays on, free.",
 } as const
@@ -423,19 +423,19 @@ export const ACCOUNT_BENEFITS = [
     iconName: "badgeCheck",
     title: "You own your data",
     description:
-      "Your logs, analytics, and email records stay under accounts you control. Full legal ownership and privacy.",
+        "Your logs, analytics, and email records stay under accounts you control. Full legal ownership and privacy.",
   },
   {
     iconName: "repeat",
     title: "No lock-in, ever",
     description:
-      "If our working relationship changes, you keep every account, configuration, and history. Your software keeps running. You're never tied to us.",
+        "If our working relationship changes, you keep every account, configuration, and history. Your software keeps running. You're never tied to us.",
   },
   {
     iconName: "zap",
     title: "Direct pricing, no markup",
     description:
-      "You get each platform's free tier directly. If you ever outgrow one, you pay the provider at cost — no markup, no middleman fee from us.",
+        "You get each platform's free tier directly. If you ever outgrow one, you pay the provider at cost — no markup, no middleman fee from us.",
   },
 ] as const
 
@@ -468,42 +468,42 @@ export const FAQS: readonly Faq[] = [
   {
     question: "Is this just hosting space?",
     answer:
-      "No. It's a fully managed environment. We handle the server, security, backups, monitoring, updates, and fixes, so you never touch the technical side.",
+        "No. It's a fully managed environment. We handle the server, security, backups, monitoring, updates, and fixes, so you never touch the technical side.",
   },
   {
     question: "Why do the longer plans have to be paid upfront?",
     answer:
-      "Paying the full term upfront is what makes the lower rate possible. It lets us reserve resources and plan ahead, and we pass the saving back to you. Flexible stays monthly because you're paying for the freedom to stop anytime.",
+        "Paying the full term upfront is what makes the lower rate possible. It lets us reserve resources and plan ahead, and we pass the saving back to you. Flexible stays monthly because you're paying for the freedom to stop anytime.",
   },
   {
     question: "Can I cancel?",
     answer:
-      "Flexible cancels anytime. Annual and Biennial run for their full term, then renew at the pricing in effect at that time.",
+        "Flexible cancels anytime. Annual and Biennial run for their full term, then renew at the pricing in effect at that time.",
   },
   {
     question: "What's the setup fee about?",
     answer:
-      "On Flexible, advanced features are one-time add-ons paid upfront, because there's no commitment to cover that work. On Annual, the Essentials are free. On Biennial, all setup is free.",
+        "On Flexible, advanced features are one-time add-ons paid upfront, because there's no commitment to cover that work. On Annual, the Essentials are free. On Biennial, all setup is free.",
   },
   {
     question: "What's the difference between weekly and daily backup?",
     answer:
-      "Weekly backup is free and on for every plan. Daily off-site backup is an upgrade that keeps a rolling 3-day history on your own free Cloudflare R2 storage, plus an alert if a backup ever fails. It's free on Annual and Biennial.",
+        "Weekly backup is free and on for every plan. Daily off-site backup is an upgrade that keeps a rolling 3-day history on your own free Cloudflare R2 storage, plus an alert if a backup ever fails. It's free on Annual and Biennial.",
   },
   {
     question: "Why do I need my own platform accounts?",
     answer:
-      "So you own your data and configurations outright, with no lock-in and no markup. We set everything up for you under accounts you control.",
+        "So you own your data and configurations outright, with no lock-in and no markup. We set everything up for you under accounts you control.",
   },
   {
     question: "What if I go over a free tier?",
     answer:
-      "You likely won't for a long time. If you ever do, we move that single tool onto your own billing card and you pay the provider directly at cost — never a marked-up bill from us.",
+        "You likely won't for a long time. If you ever do, we move that single tool onto your own billing card and you pay the provider directly at cost — never a marked-up bill from us.",
   },
   {
     question: "How do I pay?",
     answer:
-      "Tell us which plan you want by WhatsApp or email. We send a Wise (USD) invoice, you pay, and we begin. No payment happens on this page.",
+        "Tell us which plan you want by WhatsApp or email. We send a Wise (USD) invoice, you pay, and we begin. No payment happens on this page.",
   },
 ] as const
 
