@@ -53,6 +53,7 @@ export const TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
     {
         id: "co-founder",
         firstName: "S.",
+        fullName: "S. Brinta",
         lastInitial: "Brinta",
         role: "Co-Founder & CTO",
         location: "Dhaka, Bangladesh",
@@ -63,9 +64,9 @@ export const TEAM_MEMBERS: ReadonlyArray<TeamMember> = [
         },
         visibility: {
             showImage: true ,
-            showFullName: false,
+            showFullName: true,
             showRole: true,
-            showLocation: false,
+            showLocation: true,
             showBio: true,
             showSocials: true,
         },
