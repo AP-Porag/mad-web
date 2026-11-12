@@ -1,46 +1,45 @@
 // content/bookingConfig.ts
-export type DayWindow = { start: string; end: string } | null
+
+export type DayWindow = { readonly start: string; readonly end: string }
 
 export type BookingConfig = {
-  ownerEmail: string
-  ownerName: string
-  /** IANA timezone the working hours are defined in */
-  timezone: string
-  /** Fixed UTC offset for the studio timezone (Asia/Dhaka has no DST) */
-  utcOffset: string
-  /** Keyed by JS getDay(): 0 = Sunday … 6 = Saturday */
-  workingHours: Record<number, DayWindow>
-  slotDurationMinutes: number
-  bufferBetweenSlotsMinutes: number
-  daysOutMaximum: number
-  /** Minimum notice before a slot can be booked */
-  minNoticeHours: number
-  /** ISO dates ("YYYY-MM-DD") marked unavailable */
-  blockoutDates: string[]
-  meetingPlatform: "Google Meet" | "Zoom" | "Whereby"
-  meetingLinkPattern: string
+  readonly hostName: string
+  readonly hostEmail: string
+  readonly timezone: string
+  readonly timezoneLabel: string
+  readonly workingHours: ReadonlyArray<DayWindow | null>
+  readonly slotDurationMinutes: number
+  readonly slotIntervalMinutes: number
+  readonly minNoticeHours: number
+  readonly daysOut: number
+  readonly blockoutDates: ReadonlyArray<string>
+  readonly meetingPlatform: string
+  readonly fallbackMeetingLink: string
 }
 
 export const BOOKING_CONFIG: BookingConfig = {
-  ownerEmail: "hello@madbrain.dev",
-  ownerName: "Mad Brain",
+  hostName: "Mad Brain",
+  hostEmail: "hello@madbrain.dev",
   timezone: "Asia/Dhaka",
-  utcOffset: "+06:00",
-  workingHours: {
-    0: null, // Sunday
-    1: { start: "09:00", end: "17:00" },
-    2: { start: "09:00", end: "17:00" },
-    3: { start: "09:00", end: "17:00" },
-    4: { start: "09:00", end: "17:00" },
-    5: { start: "09:00", end: "17:00" },
-    6: null, // Saturday
-  },
+  timezoneLabel: "Dhaka (GMT+6)",
+  // Index = day of week in the host timezone. 0 = Sunday … 6 = Saturday. null = closed.
+  workingHours: [
+    null,
+    { start: "09:00", end: "17:00" },
+    { start: "09:00", end: "17:00" },
+    { start: "09:00", end: "17:00" },
+    { start: "09:00", end: "17:00" },
+    { start: "09:00", end: "17:00" },
+    null,
+  ],
   slotDurationMinutes: 15,
-  bufferBetweenSlotsMinutes: 15,
-  daysOutMaximum: 21,
-  minNoticeHours: 2,
+  // Start-to-start spacing: 15 min call + 15 min buffer.
+  slotIntervalMinutes: 30,
+  minNoticeHours: 4,
+  daysOut: 21,
+  // ISO dates ("2026-12-25") in the host timezone that are fully unavailable.
   blockoutDates: [],
   meetingPlatform: "Google Meet",
-  meetingLinkPattern:
-    process.env.NEXT_PUBLIC_MEETING_LINK ?? "https://meet.google.com/new",
+  // Used only in "local" mode (Google Calendar not configured). Set a persistent room.
+  fallbackMeetingLink: process.env.NEXT_PUBLIC_MEETING_LINK ?? "https://meet.google.com",
 }

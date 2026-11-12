@@ -1,107 +1,92 @@
 // lib/ics.ts
-import { BOOKING_CONFIG } from "@/content/bookingConfig"
+// RFC 5545 calendar file builder. Times are emitted in UTC so every client converts correctly.
 
-export type IcsEventInput = {
-  uid: string
-  /** UTC start/end */
-  start: Date
-  end: Date
-  summary: string
-  description: string
-  url?: string
-  location?: string
-  organizer: { name: string; email: string }
-  attendee: { name: string; email: string }
+export type IcsEvent = {
+  readonly uid: string
+  readonly start: Date
+  readonly end: Date
+  readonly summary: string
+  readonly description: string
+  readonly location?: string
+  readonly url?: string
+  readonly organizerName: string
+  readonly organizerEmail: string
+  readonly attendeeName?: string
+  readonly attendeeEmail?: string
 }
 
-function pad(n: number): string {
-  return n.toString().padStart(2, "0")
+function pad(value: number): string {
+  return value.toString().padStart(2, "0")
 }
 
-/** Formats a Date as an RFC 5545 UTC date-time: 20260615T093000Z */
-function toIcsUtc(d: Date): string {
+function toIcsUtc(date: Date): string {
   return (
-    `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}` +
-    `T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`
+    `${date.getUTCFullYear()}${pad(date.getUTCMonth() + 1)}${pad(date.getUTCDate())}` +
+    `T${pad(date.getUTCHours())}${pad(date.getUTCMinutes())}${pad(date.getUTCSeconds())}Z`
   )
 }
 
-/** Escapes text per RFC 5545 §3.3.11 */
-function escapeIcsText(s: string): string {
-  return s
+function escapeText(value: string): string {
+  return value
     .replace(/\\/g, "\\\\")
     .replace(/;/g, "\\;")
     .replace(/,/g, "\\,")
     .replace(/\r?\n/g, "\\n")
 }
 
-/** Folds lines longer than 75 octets per RFC 5545 §3.1 */
-function foldLine(line: string): string {
-  if (line.length <= 75) return line
-  const parts: string[] = []
-  let rest = line
-  parts.push(rest.slice(0, 75))
-  rest = rest.slice(75)
-  while (rest.length > 0) {
-    parts.push(` ${rest.slice(0, 74)}`)
-    rest = rest.slice(74)
-  }
-  return parts.join("\r\n")
+function cleanParam(value: string): string {
+  return value.replace(/["\r\n;:,]/g, " ").trim()
 }
 
-/**
- * Builds an RFC 5545 compliant ICS calendar event.
- * Times are emitted in UTC (Z suffix) so every calendar client converts
- * them to the viewer's local timezone correctly — no VTIMEZONE needed.
- */
-export function buildIcsEvent(input: IcsEventInput): string {
+function foldLine(line: string): string {
+  if (line.length <= 73) return line
+  const chunks: string[] = [line.slice(0, 73)]
+  let rest = line.slice(73)
+  while (rest.length > 0) {
+    chunks.push(` ${rest.slice(0, 72)}`)
+    rest = rest.slice(72)
+  }
+  return chunks.join("\r\n")
+}
+
+export function buildIcs(event: IcsEvent): string {
   const lines: string[] = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//Mad Brain//Booking//EN",
     "CALSCALE:GREGORIAN",
-    "METHOD:REQUEST",
+    "METHOD:PUBLISH",
     "BEGIN:VEVENT",
-    `UID:${input.uid}`,
+    `UID:${event.uid}`,
     `DTSTAMP:${toIcsUtc(new Date())}`,
-    `DTSTART:${toIcsUtc(input.start)}`,
-    `DTEND:${toIcsUtc(input.end)}`,
-    `SUMMARY:${escapeIcsText(input.summary)}`,
-    `DESCRIPTION:${escapeIcsText(input.description)}`,
-    ...(input.location ? [`LOCATION:${escapeIcsText(input.location)}`] : []),
-    ...(input.url ? [`URL:${input.url}`] : []),
-    `ORGANIZER;CN=${escapeIcsText(input.organizer.name)}:mailto:${input.organizer.email}`,
-    `ATTENDEE;CN=${escapeIcsText(input.attendee.name)};ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED:mailto:${input.attendee.email}`,
+    `DTSTART:${toIcsUtc(event.start)}`,
+    `DTEND:${toIcsUtc(event.end)}`,
+    `SUMMARY:${escapeText(event.summary)}`,
+    `DESCRIPTION:${escapeText(event.description)}`,
+  ]
+
+  if (event.location) lines.push(`LOCATION:${escapeText(event.location)}`)
+  if (event.url) lines.push(`URL:${event.url}`)
+
+  lines.push(`ORGANIZER;CN="${cleanParam(event.organizerName)}":mailto:${event.organizerEmail}`)
+
+  if (event.attendeeEmail) {
+    const cn = cleanParam(event.attendeeName ?? event.attendeeEmail)
+    lines.push(`ATTENDEE;CN="${cn}";ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED:mailto:${event.attendeeEmail}`)
+  }
+
+  lines.push(
     "STATUS:CONFIRMED",
     "TRANSP:OPAQUE",
-    `SEQUENCE:0`,
+    "SEQUENCE:0",
+    "BEGIN:VALARM",
+    "TRIGGER:-PT10M",
+    "ACTION:DISPLAY",
+    "DESCRIPTION:Call with Mad Brain starts in 10 minutes",
+    "END:VALARM",
     "END:VEVENT",
     "END:VCALENDAR",
-  ]
-  return lines.map(foldLine).join("\r\n") + "\r\n"
-}
+  )
 
-export function buildBookingIcs(params: {
-  uid: string
-  start: Date
-  end: Date
-  attendeeName: string
-  attendeeEmail: string
-  discussion: string
-  meetingLink: string
-}): string {
-  return buildIcsEvent({
-    uid: params.uid,
-    start: params.start,
-    end: params.end,
-    summary: "Call with Mad Brain — 15 minutes",
-    description:
-      `Topic: ${params.discussion}\n\n` +
-      `Join: ${params.meetingLink}\n\n` +
-      `No sales pitch. We'll talk about what you're building and figure out if we're a fit.`,
-    url: params.meetingLink,
-    location: params.meetingLink,
-    organizer: { name: BOOKING_CONFIG.ownerName, email: BOOKING_CONFIG.ownerEmail },
-    attendee: { name: params.attendeeName, email: params.attendeeEmail },
-  })
+  return lines.map(foldLine).join("\r\n") + "\r\n"
 }

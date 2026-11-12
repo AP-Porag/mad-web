@@ -1,46 +1,74 @@
 // app/api/book/slots/route.ts
-import { NextRequest, NextResponse } from "next/server"
+import { NextResponse } from "next/server"
 
-import { generateSlotsForDate, isValidDateParam, type Slot } from "@/lib/booking"
-import { getBookingsCollection, isDbConfigured } from "@/lib/mongodb"
+import { BOOKING_CONFIG } from "@/content/bookingConfig"
+import {
+  bookingWindow,
+  generateSlotsInRange,
+  getBookingMode,
+  getBusy,
+  overlapsAny,
+} from "@/lib/booking/availability"
+import { createRateLimiter, getClientIp } from "@/lib/booking/rate-limit"
+import type { ApiSlot, Interval, SlotsResponse } from "@/lib/booking/types"
 
+export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
-export async function GET(req: NextRequest): Promise<NextResponse> {
-  const date = req.nextUrl.searchParams.get("date")
+const MAX_RANGE_MS = 45 * 86_400_000
+const isLimited = createRateLimiter(60, 60_000)
 
-  if (!date || !isValidDateParam(date)) {
-    return NextResponse.json(
-      { ok: false, error: "Invalid or missing date parameter (expected YYYY-MM-DD)" },
-      { status: 400 }
-    )
+function respond(body: SlotsResponse, status = 200): NextResponse {
+  return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } })
+}
+
+export async function GET(request: Request): Promise<NextResponse> {
+  const mode = getBookingMode()
+
+  if (isLimited(getClientIp(request))) {
+    return respond({ mode, slots: [], error: "rate_limited" }, 429)
+  }
+  if (mode === "unavailable") {
+    return respond({ mode, slots: [] })
   }
 
-  const allSlots = generateSlotsForDate(date)
-  if (allSlots.length === 0) {
-    return NextResponse.json({ ok: true, date, slots: [] satisfies Slot[] })
+  const { searchParams } = new URL(request.url)
+  const from = new Date(searchParams.get("from") ?? "")
+  const to = new Date(searchParams.get("to") ?? "")
+  const fromMs = from.getTime()
+  const toMs = to.getTime()
+
+  if (Number.isNaN(fromMs) || Number.isNaN(toMs) || fromMs >= toMs || toMs - fromMs > MAX_RANGE_MS) {
+    return respond({ mode, slots: [], error: "invalid_range" }, 400)
   }
 
-  let bookedStarts = new Set<number>()
-  try {
-    if (isDbConfigured()) {
-      const bookings = await getBookingsCollection()
-      const dayStart = new Date(allSlots[0].start)
-      const dayEnd = new Date(allSlots[allSlots.length - 1].end)
-      const existing = await bookings
-        .find({
-          status: "confirmed",
-          slotStart: { $gte: dayStart, $lte: dayEnd },
-        })
-        .toArray()
-      bookedStarts = new Set(
-        existing.map((b: { slotStart: Date }) => new Date(b.slotStart).getTime())
-      )
+  const { earliest, latest } = bookingWindow()
+  const candidates = generateSlotsInRange(from, to).filter(
+    (slot) => new Date(slot.start).getTime() <= latest,
+  )
+  if (candidates.length === 0) return respond({ mode, slots: [] })
+
+  // Only ask about the part of the range that can still be booked.
+  const busyFrom = new Date(Math.max(fromMs, Date.now()))
+  const busyTo = new Date(Math.min(toMs, latest + BOOKING_CONFIG.slotDurationMinutes * 60_000))
+
+  let busy: Interval[] = []
+  if (busyFrom.getTime() < busyTo.getTime()) {
+    try {
+      busy = await getBusy(busyFrom, busyTo, mode)
+    } catch (error) {
+      console.error("[book/slots] availability lookup failed:", error)
+      return respond({ mode, slots: [], error: "availability_failed" }, 502)
     }
-  } catch (err) {
-    console.error("[book/slots] availability lookup failed, returning all slots:", err)
   }
 
-  const free = allSlots.filter((s) => !bookedStarts.has(new Date(s.start).getTime()))
-  return NextResponse.json({ ok: true, date, slots: free })
+  const slots: ApiSlot[] = candidates.map((slot) => {
+    const startMs = new Date(slot.start).getTime()
+    const endMs = new Date(slot.end).getTime()
+    if (startMs < earliest) return { ...slot, available: false, reason: "notice" }
+    if (overlapsAny(startMs, endMs, busy)) return { ...slot, available: false, reason: "booked" }
+    return { ...slot, available: true }
+  })
+
+  return respond({ mode, slots })
 }

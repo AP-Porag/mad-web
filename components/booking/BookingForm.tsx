@@ -2,211 +2,220 @@
 "use client"
 
 import { useState } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
 
-import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { z } from "zod"
-import { toast } from "sonner"
 import { ArrowRight, Loader2 } from "lucide-react"
+import { useForm } from "react-hook-form"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
+import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import type { Slot } from "@/lib/booking"
-
-const formSchema = z.object({
-    name: z.string().trim().min(1, "Name is required").max(100),
-    email: z.string().trim().email("Enter a valid work email").max(200),
-    company: z.string().trim().max(150).optional().or(z.literal("")),
-    phone: z.string().trim().max(50).optional().or(z.literal("")),
-    discussion: z
-        .string()
-        .trim()
-        .min(30, "Tell us a bit more — at least 30 characters")
-        .max(500, "Keep it under 500 characters"),
-})
-
-type FormValues = z.infer<typeof formSchema>
-
-type BookResponse = {
-    ok: boolean
-    error?: string
-    confirmationToken?: string
-    slotStart?: string
-    meetingLink?: string
-    ics?: string
-}
+import { buildConfirmedPath } from "@/lib/booking/links"
+import { bookingFormSchema, type BookingFormValues } from "@/lib/booking/schema"
+import type { ApiSlot, BookingResponse, BookingSource } from "@/lib/booking/types"
+import { cn } from "@/lib/utils"
 
 type BookingFormProps = {
-    slot: Slot
-    timezone: string
-    source: "direct" | "estimator_email" | "contact_form"
-    estimateId?: string
+    slot: ApiSlot
+    timeZone: string
+    contactEmail: string
+    source: BookingSource
+    estimateToken?: string
+    onSlotTakenAction: () => void
 }
 
-export default function BookingForm({
+const DISCUSSION_MAX = 500
+const DISCUSSION_MIN = 30
+
+export function BookingForm({
     slot,
-    timezone,
+    timeZone,
+    contactEmail,
     source,
-    estimateId,
-}: BookingFormProps): React.ReactElement {
+    estimateToken,
+    onSlotTakenAction,
+}: BookingFormProps): React.JSX.Element {
     const router = useRouter()
     const [submitting, setSubmitting] = useState<boolean>(false)
+    const fallbackError = `Something went wrong. Try again or email ${contactEmail} directly.`
 
     const {
         register,
         handleSubmit,
+        watch,
         formState: { errors },
-    } = useForm<FormValues>({
-        resolver: zodResolver(formSchema),
-        defaultValues: { name: "", email: "", company: "", phone: "", discussion: "" },
+    } = useForm<BookingFormValues>({
+        resolver: zodResolver(bookingFormSchema),
+        defaultValues: { name: "", email: "", company: "", phone: "", discussion: "", website: "" },
     })
 
-    const slotLabel = new Date(slot.start).toLocaleString(undefined, {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-        hour: "numeric",
-        minute: "2-digit",
-    })
+    const discussionLength = (watch("discussion") ?? "").trim().length
 
-    async function onSubmit(values: FormValues): Promise<void> {
+    const onSubmit = async (values: BookingFormValues): Promise<void> => {
         setSubmitting(true)
+        let succeeded = false
+
         try {
             const res = await fetch("/api/book", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     ...values,
-                    slotStart: slot.start,
-                    timezone,
+                    start: slot.start,
+                    timezone: timeZone,
                     source,
-                    ...(estimateId ? { estimateId } : {}),
+                    ...(estimateToken ? { estimateToken } : {}),
                 }),
             })
-            const data = (await res.json()) as BookResponse
+            const data = (await res.json()) as BookingResponse
 
-            if (!res.ok || !data.ok) {
-                toast.error(
-                    data.error ?? "Something went wrong. Try again or email hello@madbrain.dev directly."
-                )
+            if (res.status === 409) {
+                toast.error(data.ok ? "That time was just booked. Please pick another slot." : data.message)
+                onSlotTakenAction()
                 return
             }
 
-            try {
-                sessionStorage.setItem(
-                    "madbrain_booking",
-                    JSON.stringify({
-                        slotStart: data.slotStart,
-                        meetingLink: data.meetingLink,
-                        ics: data.ics,
-                    })
-                )
-            } catch {
-                // sessionStorage unavailable — confirmation page degrades gracefully
+            if (!res.ok || !data.ok) {
+                toast.error(data.ok ? fallbackError : data.message)
+                return
             }
 
-            toast.success("Booked — check your inbox for the calendar invite.")
-            router.push("/book/confirmed")
+            succeeded = true
+            toast.success("Booked — check your inbox for the details.")
+            router.push(
+                buildConfirmedPath({
+                    start: data.start,
+                    end: data.end,
+                    meetLink: data.meetLink,
+                    name: values.name,
+                    timeZone,
+                }),
+            )
         } catch {
-            toast.error("Something went wrong. Try again or email hello@madbrain.dev directly.")
+            toast.error(fallbackError)
         } finally {
-            setSubmitting(false)
+            if (!succeeded) setSubmitting(false)
         }
     }
 
     return (
-        <form
-            onSubmit={(e) => void handleSubmit(onSubmit)(e)}
-            noValidate
-            className="rounded-xl border border-border bg-background p-5 sm:p-6"
-            aria-label="Booking details"
-        >
-            <p className="mb-5 text-sm text-muted-foreground">
-                Booking <span className="font-medium text-foreground">{slotLabel}</span> · 15 minutes
-            </p>
+        <form onSubmit={handleSubmit(onSubmit)} noValidate className="p-4 sm:p-6" aria-label="Your details">
+            <FieldGroup>
+                <div className="grid gap-5 sm:grid-cols-2">
+                    <Field data-invalid={Boolean(errors.name)}>
+                        <FieldLabel htmlFor="booking-name">Name</FieldLabel>
+                        <Input
+                            id="booking-name"
+                            autoComplete="name"
+                            aria-invalid={Boolean(errors.name)}
+                            aria-describedby={errors.name ? "booking-name-error" : undefined}
+                            {...register("name")}
+                        />
+                        <FieldError id="booking-name-error" errors={[errors.name]} />
+                    </Field>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-                <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="booking-name">Name</Label>
-                    <Input
-                        id="booking-name"
-                        autoComplete="name"
-                        aria-invalid={Boolean(errors.name)}
-                        aria-describedby={errors.name ? "booking-name-error" : undefined}
-                        {...register("name")}
+                    <Field data-invalid={Boolean(errors.email)}>
+                        <FieldLabel htmlFor="booking-email">Work email</FieldLabel>
+                        <Input
+                            id="booking-email"
+                            type="email"
+                            autoComplete="email"
+                            aria-invalid={Boolean(errors.email)}
+                            aria-describedby={errors.email ? "booking-email-error" : undefined}
+                            {...register("email")}
+                        />
+                        <FieldError id="booking-email-error" errors={[errors.email]} />
+                    </Field>
+
+                    <Field data-invalid={Boolean(errors.company)}>
+                        <FieldLabel htmlFor="booking-company">
+                            Company <span className="font-normal text-muted-foreground">(optional)</span>
+                        </FieldLabel>
+                        <Input
+                            id="booking-company"
+                            autoComplete="organization"
+                            aria-invalid={Boolean(errors.company)}
+                            aria-describedby={errors.company ? "booking-company-error" : undefined}
+                            {...register("company")}
+                        />
+                        <FieldError id="booking-company-error" errors={[errors.company]} />
+                    </Field>
+
+                    <Field data-invalid={Boolean(errors.phone)}>
+                        <FieldLabel htmlFor="booking-phone">
+                            Phone / WhatsApp <span className="font-normal text-muted-foreground">(optional)</span>
+                        </FieldLabel>
+                        <Input
+                            id="booking-phone"
+                            type="tel"
+                            autoComplete="tel"
+                            aria-invalid={Boolean(errors.phone)}
+                            aria-describedby={errors.phone ? "booking-phone-error" : undefined}
+                            {...register("phone")}
+                        />
+                        <FieldError id="booking-phone-error" errors={[errors.phone]} />
+                    </Field>
+                </div>
+
+                <Field data-invalid={Boolean(errors.discussion)}>
+                    <div className="flex items-baseline justify-between gap-3">
+                        <FieldLabel htmlFor="booking-discussion">What would you like to discuss?</FieldLabel>
+                        <span
+                            className={cn(
+                                "text-xs tabular-nums",
+                                discussionLength > 0 && discussionLength < DISCUSSION_MIN ? "text-accent" : "text-muted-foreground",
+                            )}
+                            aria-live="polite"
+                        >
+                            {discussionLength}/{DISCUSSION_MAX}
+                        </span>
+                    </div>
+                    <Textarea
+                        id="booking-discussion"
+                        rows={4}
+                        maxLength={DISCUSSION_MAX}
+                        placeholder="What you're building, where it's stuck, and what a good outcome looks like."
+                        aria-invalid={Boolean(errors.discussion)}
+                        aria-describedby={errors.discussion ? "booking-discussion-error" : undefined}
+                        className="min-h-28 resize-y"
+                        {...register("discussion")}
                     />
-                    {errors.name && (
-                        <p id="booking-name-error" className="text-xs text-red-600 dark:text-red-400">
-                            {errors.name.message}
-                        </p>
-                    )}
+                    <FieldError id="booking-discussion-error" errors={[errors.discussion]} />
+                </Field>
+
+                {/* Honeypot — hidden from people and assistive tech */}
+                <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                    <label htmlFor="booking-website">Website</label>
+                    <input id="booking-website" type="text" tabIndex={-1} autoComplete="off" {...register("website")} />
                 </div>
 
-                <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="booking-email">Work email</Label>
-                    <Input
-                        id="booking-email"
-                        type="email"
-                        autoComplete="email"
-                        aria-invalid={Boolean(errors.email)}
-                        aria-describedby={errors.email ? "booking-email-error" : undefined}
-                        {...register("email")}
-                    />
-                    {errors.email && (
-                        <p id="booking-email-error" className="text-xs text-red-600 dark:text-red-400">
-                            {errors.email.message}
-                        </p>
-                    )}
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="booking-company">
-                        Company <span className="text-muted-foreground">(optional)</span>
-                    </Label>
-                    <Input id="booking-company" autoComplete="organization" {...register("company")} />
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                    <Label htmlFor="booking-phone">
-                        Phone / WhatsApp <span className="text-muted-foreground">(optional)</span>
-                    </Label>
-                    <Input id="booking-phone" type="tel" autoComplete="tel" {...register("phone")} />
-                </div>
-            </div>
-
-            <div className="mt-4 flex flex-col gap-1.5">
-                <Label htmlFor="booking-discussion">What would you like to discuss?</Label>
-                <Textarea
-                    id="booking-discussion"
-                    rows={4}
-                    placeholder="The project, the problem, where you're stuck — anything that helps us prepare."
-                    aria-invalid={Boolean(errors.discussion)}
-                    aria-describedby={errors.discussion ? "booking-discussion-error" : undefined}
-                    {...register("discussion")}
-                />
-                {errors.discussion && (
-                    <p id="booking-discussion-error" className="text-xs text-red-600 dark:text-red-400">
-                        {errors.discussion.message}
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                        We only use your details for this call. See our{" "}
+                        <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">
+                            privacy policy
+                        </Link>
+                        .
                     </p>
-                )}
-            </div>
-
-            <Button type="submit" disabled={submitting} className="mt-5 w-full sm:w-auto">
-                {submitting ? (
-                    <>
-                        <Loader2 className="size-4 animate-spin" strokeWidth={1.5} aria-hidden="true" />
-                        Booking…
-                    </>
-                ) : (
-                    <>
-                        Confirm booking
-                        <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden="true" />
-                    </>
-                )}
-            </Button>
+                    <Button type="submit" disabled={submitting} className="w-full sm:w-auto">
+                        {submitting ? (
+                            <>
+                                <Loader2 className="size-4 animate-spin" strokeWidth={1.5} aria-hidden="true" />
+                                Booking…
+                            </>
+                        ) : (
+                            <>
+                                Confirm booking
+                                <ArrowRight className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                            </>
+                        )}
+                    </Button>
+                </div>
+            </FieldGroup>
         </form>
     )
 }

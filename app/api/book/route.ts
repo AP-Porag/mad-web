@@ -1,240 +1,208 @@
 // app/api/book/route.ts
-import { NextRequest, NextResponse } from "next/server"
-
-import { z } from "zod"
-import { format } from "date-fns"
+import { NextResponse } from "next/server"
 
 import { BOOKING_CONFIG } from "@/content/bookingConfig"
-import { isGeneratableSlot, studioDateOf, type BookingDoc } from "@/lib/booking"
-import { buildBookingIcs } from "@/lib/ics"
 import { sendEmail } from "@/lib/email"
+import { createBookingEvent } from "@/lib/google-calendar"
 import { dispatchNotification } from "@/lib/notifications"
-import { getBookingsCollection, isDbConfigured } from "@/lib/mongodb"
-import { NOTIFICATION_TARGETS } from "@/content/notificationTargets"
+import { SITE } from "@/lib/site"
+import {
+  bookingWindow,
+  getBookingMode,
+  getBusy,
+  isOfferableSlot,
+  overlapsAny,
+} from "@/lib/booking/availability"
+import { buildConfirmationEmail } from "@/lib/booking/emails"
+import { buildIcsPath } from "@/lib/booking/links"
+import { createRateLimiter, getClientIp } from "@/lib/booking/rate-limit"
+import { bookingRequestSchema } from "@/lib/booking/schema"
+import { saveBooking, type BookingRecord } from "@/lib/booking/store"
+import { describeSlot, safeTimeZone } from "@/lib/booking/time"
+import type { BookingFailure, BookingSuccess } from "@/lib/booking/types"
 
+export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
-const bookingSchema = z.object({
-  name: z.string().trim().min(1, "Name is required").max(100),
-  email: z.string().trim().email("Enter a valid work email").max(200),
-  company: z.string().trim().max(150).optional().or(z.literal("")),
-  phone: z.string().trim().max(50).optional().or(z.literal("")),
-  discussion: z
-    .string()
-    .trim()
-    .min(30, "Tell us a bit more — at least 30 characters")
-    .max(500),
-  slotStart: z.string().datetime({ offset: true }),
-  timezone: z.string().trim().min(1).max(80),
-  source: z.enum(["direct", "estimator_email", "contact_form"]).default("direct"),
-  estimateId: z.string().trim().max(64).optional(),
-})
+const isLimited = createRateLimiter(5, 60_000)
+const GENERIC_ERROR = `Something went wrong. Try again or email ${BOOKING_CONFIG.hostEmail} directly.`
 
-// Simple in-memory rate limiter: 5 requests/min per IP.
-// Acceptable for a single-region serverless deploy; resets on cold start.
-const hits = new Map<string, number[]>()
-function isRateLimited(ip: string): boolean {
-  const now = Date.now()
-  const windowStart = now - 60_000
-  const list = (hits.get(ip) ?? []).filter((t) => t > windowStart)
-  list.push(now)
-  hits.set(ip, list)
-  return list.length > 5
+function fail(status: number, error: string, message: string): NextResponse {
+  const body: BookingFailure = { ok: false, error, message }
+  return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } })
 }
 
-export async function POST(req: NextRequest): Promise<NextResponse> {
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown"
-  if (isRateLimited(ip)) {
-    return NextResponse.json(
-      { ok: false, error: "Too many requests. Please wait a minute and try again." },
-      { status: 429 }
-    )
+export async function POST(request: Request): Promise<NextResponse> {
+  if (isLimited(getClientIp(request))) {
+    return fail(429, "rate_limited", "Too many attempts. Please wait a minute and try again.")
   }
 
-  let body: unknown
+  let raw: unknown
   try {
-    body = await req.json()
+    raw = await request.json()
   } catch {
-    return NextResponse.json({ ok: false, error: "Invalid JSON body" }, { status: 400 })
+    return fail(400, "invalid_json", GENERIC_ERROR)
   }
 
-  const parsed = bookingSchema.safeParse(body)
+  const parsed = bookingRequestSchema.safeParse(raw)
   if (!parsed.success) {
-    return NextResponse.json(
-      { ok: false, error: "Validation failed", issues: parsed.error.flatten().fieldErrors },
-      { status: 422 }
-    )
+    return fail(400, "validation", "Please check the form and try again.")
   }
 
-  const data = parsed.data
-  const slotStart = new Date(data.slotStart)
-  const slotEnd = new Date(slotStart.getTime() + BOOKING_CONFIG.slotDurationMinutes * 60_000)
+  const input = parsed.data
+  const mode = getBookingMode()
+  const durationMs = BOOKING_CONFIG.slotDurationMinutes * 60_000
+  const start = new Date(input.start)
+  const end = new Date(start.getTime() + durationMs)
 
-  // Guard 1: the slot must be one the system could legitimately offer
-  if (!isGeneratableSlot(slotStart.toISOString())) {
-    return NextResponse.json(
-      { ok: false, error: "That time is no longer available. Please pick another slot." },
-      { status: 409 }
-    )
+  // Honeypot: pretend success, store nothing.
+  if (input.website && input.website.length > 0) {
+    const fake: BookingSuccess = { ok: true, start: start.toISOString(), end: end.toISOString(), meetLink: null, mode }
+    return NextResponse.json(fake)
   }
 
-  const partialFailures: string[] = []
-  const confirmationToken = crypto.randomUUID()
-  const meetingLink = BOOKING_CONFIG.meetingLinkPattern
+  if (mode === "unavailable") {
+    return fail(503, "not_configured", `Online booking is being set up. Email ${BOOKING_CONFIG.hostEmail} and we'll schedule your call.`)
+  }
 
-  // Guard 2: race-condition check + persist
+  const { earliest, latest } = bookingWindow()
+  if (!isOfferableSlot(start.toISOString()) || start.getTime() < earliest || start.getTime() > latest) {
+    return fail(409, "slot_unavailable", "That time is no longer available. Please pick another slot.")
+  }
+
+  // Race guard — re-check the exact slot against live availability.
   try {
-    if (isDbConfigured()) {
-      const bookings = await getBookingsCollection()
-      const clash = await bookings.findOne({
-        slotStart: slotStart,
-        status: "confirmed",
-      })
-      if (clash) {
-        return NextResponse.json(
-          { ok: false, error: "Someone just booked that slot. Please pick another time." },
-          { status: 409 }
-        )
-      }
-
-      const doc: BookingDoc = {
-        slotStart: slotStart,
-        slotEnd: slotEnd,
-        timezone: data.timezone,
-        durationMinutes: BOOKING_CONFIG.slotDurationMinutes,
-        name: data.name,
-        email: data.email,
-        company: data.company || undefined,
-        phone: data.phone || undefined,
-        discussion: data.discussion,
-        source: data.source,
-        estimateId: data.estimateId,
-        status: "confirmed",
-        meetingLink,
-        icsAttached: true,
-        confirmationToken,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      }
-      const result = await bookings.insertOne(doc)
-      if (!result.acknowledged) partialFailures.push("mongodb")
-    } else {
-      partialFailures.push("mongodb_not_configured")
+    const busy = await getBusy(start, end, mode)
+    if (overlapsAny(start.getTime(), end.getTime(), busy)) {
+      return fail(409, "slot_taken", "Someone just booked that time. Please pick another slot.")
     }
-  } catch (err) {
-    console.error("[book] db write failed:", err)
-    partialFailures.push("mongodb")
+  } catch (error) {
+    console.error("[book] availability re-check failed:", error)
+    if (mode === "google") {
+      return fail(502, "availability_failed", GENERIC_ERROR)
+    }
   }
 
-  // Build ICS once, shared by user + admin emails
-  const ics = buildBookingIcs({
-    uid: `${confirmationToken}@madbrain.dev`,
-    start: slotStart,
-    end: slotEnd,
-    attendeeName: data.name,
-    attendeeEmail: data.email,
-    discussion: data.discussion,
-    meetingLink,
+  const timeZone = safeTimeZone(input.timezone)
+  const company = input.company?.trim() || undefined
+  const phone = input.phone?.trim() || undefined
+
+  let meetLink: string | null = mode === "local" ? BOOKING_CONFIG.fallbackMeetingLink : null
+  let googleEventId: string | null = null
+
+  if (mode === "google") {
+    const description = [
+      `Topic: ${input.discussion}`,
+      company ? `Company: ${company}` : null,
+      phone ? `Phone / WhatsApp: ${phone}` : null,
+      `Guest timezone: ${timeZone}`,
+      `Source: ${input.source}`,
+      "",
+      "Booked via madbrain.dev/book",
+    ]
+      .filter((line): line is string => line !== null)
+      .join("\n")
+
+    try {
+      const event = await createBookingEvent({
+        start,
+        end,
+        timeZone: BOOKING_CONFIG.timezone,
+        summary: `Mad Brain × ${input.name} — ${BOOKING_CONFIG.slotDurationMinutes}-min call`,
+        description,
+        attendeeName: input.name,
+        attendeeEmail: input.email,
+      })
+      meetLink = event.meetLink
+      googleEventId = event.eventId
+    } catch (error) {
+      console.error("[book] calendar event creation failed:", error)
+      return fail(502, "calendar_error", `We couldn't confirm that booking. Try again or email ${BOOKING_CONFIG.hostEmail}.`)
+    }
+  }
+
+  const guest = describeSlot(start, end, timeZone)
+  const host = describeSlot(start, end, BOOKING_CONFIG.timezone)
+  const hostTimeLabel = `${host.date}, ${host.time} (${BOOKING_CONFIG.timezoneLabel})`
+  const icsUrl = `${SITE.url}${buildIcsPath({ start: start.toISOString(), end: end.toISOString(), meetLink, name: input.name })}`
+  const now = new Date()
+
+  const record: BookingRecord = {
+    slotStart: start.toISOString(),
+    slotEnd: end.toISOString(),
+    timezone: timeZone,
+    hostTimezone: BOOKING_CONFIG.timezone,
+    durationMinutes: BOOKING_CONFIG.slotDurationMinutes,
+    name: input.name,
+    email: input.email,
+    company,
+    phone,
+    discussion: input.discussion,
+    source: input.source,
+    estimateToken: input.estimateToken,
+    status: "confirmed",
+    mode,
+    meetingLink: meetLink,
+    googleEventId,
+    createdAt: now,
+    updatedAt: now,
+  }
+
+  const email = buildConfirmationEmail({
+    name: input.name,
+    dateLabel: guest.date,
+    timeLabel: guest.time,
+    endTimeLabel: guest.endTime,
+    zoneLabel: guest.zone,
+    hostTimeLabel,
+    durationMinutes: BOOKING_CONFIG.slotDurationMinutes,
+    meetingPlatform: BOOKING_CONFIG.meetingPlatform,
+    meetLink,
+    icsUrl,
+    calendarInviteSent: mode === "google",
   })
-  const icsAttachment = {
-    filename: "mad-brain-call.ics",
-    content: Buffer.from(ics).toString("base64"),
-    contentType: "text/calendar",
-  }
 
-  const dateLabel = format(slotStart, "EEEE, MMMM d, yyyy")
-  const timeLabelUtc = format(slotStart, "HH:mm 'UTC'")
-  const studioDate = studioDateOf(slotStart.toISOString())
-
-  const [userEmailResult, notifyResult] = await Promise.allSettled([
+  // Side effects never block a confirmed booking.
+  const results = await Promise.allSettled([
+    saveBooking(record),
     sendEmail({
-      to: data.email,
-      subject: `Your call with Mad Brain is confirmed — ${dateLabel}`,
-      html: buildUserConfirmationHtml({
-        name: data.name,
-        dateLabel,
-        timeLabelUtc,
-        timezone: data.timezone,
-        meetingLink,
-      }),
-      attachments: [icsAttachment],
+      to: input.email,
+      subject: email.subject,
+      html: email.html,
+      text: email.text,
+      replyTo: BOOKING_CONFIG.hostEmail,
     }),
     dispatchNotification("booking", {
-      title: "🗓 New booking",
-      summary: `${data.name} (${data.email}) on ${dateLabel} at ${timeLabelUtc}`,
-      details: {
-        Topic: data.discussion,
-        ...(data.company ? { Company: data.company } : {}),
-        ...(data.phone ? { Phone: data.phone } : {}),
-        Source: data.source,
-        "Studio date": studioDate,
-        "Visitor timezone": data.timezone,
-      },
-      link: meetingLink,
-      attachments: [icsAttachment],
+      name: input.name,
+      email: input.email,
+      company: company ?? "",
+      phone: phone ?? "",
+      discussion: input.discussion,
+      slotStart: start.toISOString(),
+      slotEnd: end.toISOString(),
+      when: hostTimeLabel,
+      guestTime: `${guest.date}, ${guest.time} (${guest.zone})`,
+      timezone: timeZone,
+      meetLink: meetLink ?? "",
+      source: input.source,
+      estimateToken: input.estimateToken ?? "",
+      mode,
     }),
   ])
 
-  if (userEmailResult.status === "rejected") {
-    console.error("[book] user email failed:", userEmailResult.reason)
-    partialFailures.push("user_email")
-  }
-  if (notifyResult.status === "rejected") {
-    console.error("[book] notification dispatch failed:", notifyResult.reason)
-    partialFailures.push("notifications")
-  }
-
-  if (partialFailures.length > 0) {
-    console.warn(
-      `[book] booking ${confirmationToken} for ${NOTIFICATION_TARGETS.emails[0]} completed with partial failures:`,
-      partialFailures
-    )
-  }
-
-  return NextResponse.json({
-    ok: true,
-    confirmationToken,
-    slotStart: slotStart.toISOString(),
-    slotEnd: slotEnd.toISOString(),
-    meetingLink,
-    ics: Buffer.from(ics).toString("base64"),
-    ...(partialFailures.length > 0 ? { partialFailures } : {}),
+  const labels = ["mongodb", "customer_email", "notification"]
+  results.forEach((result, index) => {
+    if (result.status === "rejected") {
+      console.warn(`[book] ${labels[index]} failed:`, result.reason)
+    }
   })
-}
 
-function buildUserConfirmationHtml(params: {
-  name: string
-  dateLabel: string
-  timeLabelUtc: string
-  timezone: string
-  meetingLink: string
-}): string {
-  return `
-  <div style="font-family: Inter, -apple-system, sans-serif; max-width: 560px; margin: 0 auto; color: #0A0E1A;">
-    <h1 style="font-size: 22px; font-weight: 600;">You're booked, ${params.name}.</h1>
-    <p style="line-height: 1.6;">
-      Your call with Mad Brain is confirmed for <strong>${params.dateLabel}</strong>
-      at <strong>${params.timeLabelUtc}</strong>
-      (shown in your calendar in your local timezone: ${params.timezone}).
-    </p>
-    <p style="line-height: 1.6;">
-      <strong>Join link:</strong>
-      <a href="${params.meetingLink}" style="color: #FF5500;">${params.meetingLink}</a>
-    </p>
-    <h2 style="font-size: 16px; font-weight: 600; margin-top: 28px;">What to expect</h2>
-    <ul style="line-height: 1.8; padding-left: 20px;">
-      <li>15 minutes, no sales pitch</li>
-      <li>We'll talk about what you're building and where it's stuck</li>
-      <li>You'll leave with a clear next step — even if it's not with us</li>
-    </ul>
-    <p style="line-height: 1.6;">
-      A calendar invite is attached to this email. Need to reschedule?
-      Just reply and we'll sort it out.
-    </p>
-    <p style="line-height: 1.6; color: #6B7280; font-size: 13px; margin-top: 28px;">
-      Mad Brain — custom software development studio<br/>
-      <a href="https://madbrain.dev" style="color: #6B7280;">madbrain.dev</a>
-    </p>
-  </div>`
+  const body: BookingSuccess = {
+    ok: true,
+    start: start.toISOString(),
+    end: end.toISOString(),
+    meetLink,
+    mode,
+  }
+  return NextResponse.json(body, { headers: { "Cache-Control": "no-store" } })
 }
