@@ -27,6 +27,13 @@ export const dynamic = "force-dynamic"
 const isLimited = createRateLimiter(5, 60_000)
 const GENERIC_ERROR = `Something went wrong. Try again or email ${BOOKING_CONFIG.hostEmail} directly.`
 
+const SOURCE_LABEL: { [key: string]: string } = {
+  direct: "Booking page",
+  estimator_email: "Estimator email",
+  contact_form: "Contact form",
+  chat: "Alyssa chat",
+}
+
 function fail(status: number, error: string, message: string): NextResponse {
   const body: BookingFailure = { ok: false, error, message }
   return NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } })
@@ -124,6 +131,7 @@ export async function POST(request: Request): Promise<NextResponse> {
   const guest = describeSlot(start, end, timeZone)
   const host = describeSlot(start, end, BOOKING_CONFIG.timezone)
   const hostTimeLabel = `${host.date}, ${host.time} (${BOOKING_CONFIG.timezoneLabel})`
+  const guestTimeLabel = `${guest.date}, ${guest.time} (${guest.zone})`
   const icsUrl = `${SITE.url}${buildIcsPath({ start: start.toISOString(), end: end.toISOString(), meetLink, name: input.name })}`
   const now = new Date()
 
@@ -162,6 +170,26 @@ export async function POST(request: Request): Promise<NextResponse> {
     calendarInviteSent: mode === "google",
   })
 
+  // Shape matches EventPayload in lib/notifications.ts: { title, summary, details, link }.
+  // Empty detail values are skipped by the builder, so optional fields use "".
+  const notification = {
+    title: "🗓 New booking",
+    summary: `${input.name} (${input.email}) booked a ${BOOKING_CONFIG.slotDurationMinutes}-min call.`,
+    details: {
+      "When (Dhaka)": hostTimeLabel,
+      "Guest time": guestTimeLabel,
+      Name: input.name,
+      Email: input.email,
+      Company: company ?? "",
+      Phone: phone ?? "",
+      Topic: input.discussion,
+      Source: SOURCE_LABEL[input.source] ?? input.source,
+      Estimate: input.estimateToken ?? "",
+      Calendar: mode === "google" ? "Google Calendar + Meet" : "Local (no Google sync)",
+    },
+    ...(meetLink ? { link: meetLink } : {}),
+  }
+
   // Side effects never block a confirmed booking.
   const results = await Promise.allSettled([
     saveBooking(record),
@@ -172,22 +200,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       text: email.text,
       replyTo: BOOKING_CONFIG.hostEmail,
     }),
-    dispatchNotification("booking", {
-      name: input.name,
-      email: input.email,
-      company: company ?? "",
-      phone: phone ?? "",
-      discussion: input.discussion,
-      slotStart: start.toISOString(),
-      slotEnd: end.toISOString(),
-      when: hostTimeLabel,
-      guestTime: `${guest.date}, ${guest.time} (${guest.zone})`,
-      timezone: timeZone,
-      meetLink: meetLink ?? "",
-      source: input.source,
-      estimateToken: input.estimateToken ?? "",
-      mode,
-    }),
+    dispatchNotification("booking", notification),
   ])
 
   const labels = ["mongodb", "customer_email", "notification"]
