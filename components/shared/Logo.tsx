@@ -1,75 +1,98 @@
 // components/shared/Logo.tsx
-import { cn } from "@/lib/utils"
+import Image from "next/image";
 
-type LogoSize = "sm" | "md" | "lg"
-type LogoVariant = "full" | "mark"
+import { cn } from "@/lib/utils";
+
+type LogoSize = "sm" | "md" | "lg";
+type LogoVariant = "full" | "mark";
 
 interface LogoProps {
-    size?: LogoSize
-    variant?: LogoVariant
-    className?: string
+  size?: LogoSize;
+  variant?: LogoVariant;
+  className?: string;
+  /** Set true only for an above-the-fold instance (e.g. the desktop header). */
+  priority?: boolean;
 }
 
 const markSizes: Record<LogoSize, string> = {
-    sm: "h-8 w-8",
-    md: "h-10 w-10",
-    lg: "h-16 w-16",
-}
+  sm: "h-8 w-8",
+  md: "h-10 w-10",
+  lg: "h-16 w-16",
+};
 
-const wordmarkSizes: Record<LogoSize, string> = {
-    sm: "text-lg",
-    md: "text-2xl",
-    lg: "text-4xl",
-}
+// Source art is 1681x267 (~6.3:1). Intrinsic width/height kept at that ratio
+// so next/image never reflows; the className controls the rendered height.
+const WORDMARK_RATIO = 1681 / 267;
 
-const gapSizes: Record<LogoSize, string> = {
-    sm: "gap-2",
-    md: "gap-2.5",
-    lg: "gap-3",
-}
+const wordmarkHeights: Record<LogoSize, number> = {
+  sm: 28,
+  md: 36,
+  lg: 56,
+};
+
+const wordmarkHeightClasses: Record<LogoSize, string> = {
+  sm: "h-7",
+  md: "h-9",
+  lg: "h-14",
+};
 
 export function Logo({
-    size = "md",
-    variant = "full",
-    className,
+  size = "md",
+  variant = "full",
+  className,
+  priority = false,
 }: LogoProps): React.ReactElement {
+  if (variant === "mark") {
     return (
-        <span
-            className={cn("inline-flex items-center", gapSizes[size], className)}
-            role="img"
-            aria-label="madbrain.dev"
+      <span
+        className={cn("inline-flex items-center", className)}
+        role="img"
+        aria-label="madbrain.dev"
+      >
+        <svg
+          viewBox="0 0 40 40"
+          xmlns="http://www.w3.org/2000/svg"
+          className={cn("shrink-0", markSizes[size])}
+          aria-hidden="true"
+          focusable="false"
         >
-            <svg
-                viewBox="0 0 40 40"
-                xmlns="http://www.w3.org/2000/svg"
-                className={cn("shrink-0", markSizes[size])}
-                aria-hidden="true"
-                focusable="false"
-            >
-                <rect width="40" height="40" rx="8" className="fill-accent" />
-                <text
-                    x="20"
-                    y="29"
-                    textAnchor="middle"
-                    fontSize="26"
-                    fontWeight={600}
-                    className="font-mono fill-white"
-                >
-                    M
-                </text>
-            </svg>
-            {variant === "full" && (
-                <span
-                    className={cn(
-                        "font-mono font-medium tracking-tight leading-none whitespace-nowrap",
-                        wordmarkSizes[size],
-                    )}
-                >
-                    <span className="text-foreground">madbrain</span>
-                    <span className="text-accent">.</span>
-                    <span className="text-muted-foreground">dev</span>
-                </span>
-            )}
-        </span>
-    )
+          <rect width="40" height="40" rx="8" className="fill-accent" />
+          <text
+            x="20"
+            y="29"
+            textAnchor="middle"
+            fontSize="26"
+            fontWeight={600}
+            className="font-mono fill-white"
+          >
+            M
+          </text>
+        </svg>
+      </span>
+    );
+  }
+
+  const height = wordmarkHeights[size];
+  const width = Math.round(height * WORDMARK_RATIO);
+
+  return (
+    <span className={cn("inline-flex items-center", className)}>
+      <Image
+        src="/madbrain-logo-horizontal-light.png"
+        alt="madbrain.dev"
+        width={width}
+        height={height}
+        priority={priority}
+        className={cn("w-auto dark:hidden", wordmarkHeightClasses[size])}
+      />
+      <Image
+        src="/madbrain-logo-horizontal-dark.png"
+        alt="madbrain.dev"
+        width={width}
+        height={height}
+        priority={priority}
+        className={cn("hidden w-auto dark:block", wordmarkHeightClasses[size])}
+      />
+    </span>
+  );
 }
