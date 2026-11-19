@@ -2,12 +2,14 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 
+import { chatVerificationRequired, isChatTokenValid } from "@/lib/bot-protection"
 import { addMessage } from "@/lib/chat"
 
 const messageSchema = z.object({
   sessionId: z.string().min(8).max(64),
   from: z.enum(["user", "alyssa"]),
   body: z.string().min(1).max(2000),
+  chatToken: z.string().max(256).optional(),
 })
 
 const RATE_LIMIT = 30
@@ -55,6 +57,10 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const data = parsed.data
+  if (!isChatTokenValid(data.sessionId, data.chatToken)) {
+    return chatVerificationRequired()
+  }
+
   const partialFailures: string[] = []
 
   const [dbResult] = await Promise.allSettled([

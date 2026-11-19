@@ -2,6 +2,8 @@
 import { NextResponse } from "next/server"
 
 import { BOOKING_CONFIG } from "@/content/bookingConfig"
+import { botBlockedResponse, runBotChecks } from "@/lib/bot-protection"
+import { BOT_ACTIONS } from "@/lib/bot-protection-shared"
 import { sendEmail } from "@/lib/email"
 import { createBookingEvent } from "@/lib/google-calendar"
 import { dispatchNotification } from "@/lib/notifications"
@@ -40,7 +42,8 @@ function fail(status: number, error: string, message: string): NextResponse {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
-  if (isLimited(getClientIp(request))) {
+  const ip = getClientIp(request)
+  if (isLimited(ip)) {
     return fail(429, "rate_limited", "Too many attempts. Please wait a minute and try again.")
   }
 
@@ -62,10 +65,15 @@ export async function POST(request: Request): Promise<NextResponse> {
   const start = new Date(input.start)
   const end = new Date(start.getTime() + durationMs)
 
-  // Honeypot: pretend success, store nothing.
-  if (input.website && input.website.length > 0) {
-    const fake: BookingSuccess = { ok: true, start: start.toISOString(), end: end.toISOString(), meetLink: null, mode }
-    return NextResponse.json(fake)
+  // Honeypot + minimum submit time + Turnstile.
+  const bot = await runBotChecks(input, { ip, action: BOT_ACTIONS.booking })
+  if (!bot.ok) {
+    // Honeypot: pretend success, store nothing.
+    if (bot.silent) {
+      const fake: BookingSuccess = { ok: true, start: start.toISOString(), end: end.toISOString(), meetLink: null, mode }
+      return NextResponse.json(fake)
+    }
+    return botBlockedResponse(bot)
   }
 
   if (mode === "unavailable") {

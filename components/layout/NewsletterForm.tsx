@@ -7,8 +7,12 @@ import { ArrowRight, Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { z } from "zod"
 
+import { Honeypot } from "@/components/shared/Honeypot"
+import { Turnstile } from "@/components/shared/Turnstile"
+import { useBotProtection } from "@/components/shared/useBotProtection"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { BOT_ACTIONS, getBotErrorMessage } from "@/lib/bot-protection-shared"
 import { cn } from "@/lib/utils"
 
 const NewsletterSchema = z.object({
@@ -29,6 +33,8 @@ export default function NewsletterForm(): React.JSX.Element {
     const [email, setEmail] = useState<string>("")
     const [error, setError] = useState<string | null>(null)
     const [state, setState] = useState<SubmissionState>("idle")
+    // Lazy: the footer is on every page, so Turnstile only loads once someone interacts with this form.
+    const bot = useBotProtection(BOT_ACTIONS.newsletter, { lazy: true })
 
     async function handleSubmit(event: React.FormEvent<HTMLFormElement>): Promise<void> {
         event.preventDefault()
@@ -49,6 +55,7 @@ export default function NewsletterForm(): React.JSX.Element {
         setEmail("")
 
         try {
+            const botFields = await bot.collect()
             const response = await fetch("/api/newsletter", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -56,16 +63,27 @@ export default function NewsletterForm(): React.JSX.Element {
                     email: submittedEmail,
                     source: "footer",
                     consent: true,
+                    ...botFields,
                 }),
             })
 
             if (!response.ok) {
+                const botMessage = getBotErrorMessage(await response.json().catch(() => null))
+                if (botMessage) {
+                    bot.reset()
+                    setState("idle")
+                    setEmail(submittedEmail)
+                    toast.error(botMessage)
+                    return
+                }
                 throw new Error(`Request failed: ${response.status}`)
             }
 
+            bot.reset()
             setState("success")
             toast.success("You're on the list. Talk soon.")
         } catch {
+            bot.reset()
             setState("idle")
             setEmail(submittedEmail)
             toast.error("Something went wrong. Try again or email us directly.")
@@ -82,7 +100,10 @@ export default function NewsletterForm(): React.JSX.Element {
             noValidate
             aria-label="Newsletter signup"
             className="flex flex-col gap-2"
+            onFocusCapture={bot.activate}
+            onPointerEnter={bot.activate}
         >
+            <Honeypot id={`${fieldId}-website`} onMount={bot.honeypot} />
             <label htmlFor={fieldId} className="sr-only">
                 Email address
             </label>
@@ -130,6 +151,8 @@ export default function NewsletterForm(): React.JSX.Element {
                     )}
                 </Button>
             </div>
+
+            {bot.active ? <Turnstile {...bot.turnstileProps} /> : null}
 
             {error ? (
                 <p

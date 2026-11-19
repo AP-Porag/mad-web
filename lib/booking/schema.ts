@@ -1,6 +1,8 @@
 // lib/booking/schema.ts
 import { z } from "zod"
 
+import { botFieldsSchema } from "@/lib/bot-protection-shared"
+
 export const BOOKING_SOURCES = ["direct", "estimator_email", "contact_form", "chat"] as const
 
 export const bookingFormSchema = z.object({
@@ -19,7 +21,8 @@ export const bookingFormSchema = z.object({
 
 export type BookingFormValues = z.infer<typeof bookingFormSchema>
 
-export const bookingRequestSchema = bookingFormSchema.extend({
+// botFieldsSchema adds elapsedMs + turnstileToken (its `website` matches the honeypot above).
+export const bookingRequestSchema = bookingFormSchema.merge(botFieldsSchema).extend({
   start: z.string().datetime({ offset: true }),
   timezone: z.string().trim().min(1).max(80),
   source: z.enum(BOOKING_SOURCES).default("direct"),

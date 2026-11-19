@@ -10,8 +10,12 @@ import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { z } from "zod"
 
+import { BOT_ACTIONS, getBotErrorMessage } from "@/lib/bot-protection-shared"
 import { cn } from "@/lib/utils"
 
+import { Honeypot } from "@/components/shared/Honeypot"
+import { Turnstile } from "@/components/shared/Turnstile"
+import { useBotProtection } from "@/components/shared/useBotProtection"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import {
@@ -99,6 +103,7 @@ export function TestimonialForm({
     const router = useRouter()
     const fileInputRef = useRef<HTMLInputElement>(null)
     const [logoPreview, setLogoPreview] = useState<string | null>(null)
+    const bot = useBotProtection(BOT_ACTIONS.testimonial)
 
     const {
         register,
@@ -168,15 +173,25 @@ export function TestimonialForm({
         }
 
         try {
+            const botFields = await bot.collect()
             const res = await fetch("/api/testimonial", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload),
+                body: JSON.stringify({ ...payload, ...botFields }),
             })
-            if (!res.ok) throw new Error("request_failed")
+            if (!res.ok) {
+                const botMessage = getBotErrorMessage(await res.json().catch(() => null))
+                if (botMessage) {
+                    bot.reset()
+                    toast.error(botMessage)
+                    return
+                }
+                throw new Error("request_failed")
+            }
             toast.success("Got it — thank you for sharing.")
             router.push("/share-your-experience/received")
         } catch {
+            bot.reset()
             toast.error("Something went wrong. Try again or email hello@madbrain.dev.")
         }
     }
@@ -579,6 +594,9 @@ export function TestimonialForm({
                         </Field>
                     )}
                 />
+
+                <Honeypot id="testimonial-website" onMount={bot.honeypot} />
+                <Turnstile {...bot.turnstileProps} />
 
                 <Button
                     type="submit"

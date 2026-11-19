@@ -6,6 +6,10 @@ import { useMemo, useState, type JSX } from "react"
 import { ArrowRight, ChevronDown, Mail, Send } from "lucide-react"
 import { toast } from "sonner"
 
+import { Honeypot } from "@/components/shared/Honeypot"
+import { Turnstile } from "@/components/shared/Turnstile"
+import { useBotProtection } from "@/components/shared/useBotProtection"
+import { BOT_ACTIONS, getBotErrorMessage } from "@/lib/bot-protection-shared"
 import { cn } from "@/lib/utils"
 import {
     ALL_ADDON_IDS,
@@ -71,6 +75,7 @@ export default function PlanSelector({
     const [whatsapp, setWhatsapp] = useState<string>(prefillWhatsapp ?? "")
     const [email, setEmail] = useState<string>(prefillEmail ?? "")
     const [sending, setSending] = useState<boolean>(false)
+    const bot = useBotProtection(BOT_ACTIONS.hosting)
 
     const setupTotal = useMemo(() => computeSetup(plan, selected), [plan, selected])
     const maxSetup = useMemo(() => maxSetupFor(plan), [plan])
@@ -99,10 +104,12 @@ export default function PlanSelector({
         // Fire the notification (email + Telegram) in the background. Always
         // degrade gracefully — the user sees success regardless.
         try {
-            await fetch("/api/hosting-select", {
+            const botFields = await bot.collect()
+            const res = await fetch("/api/hosting-select", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
+                    ...botFields,
                     clientToken,
                     clientName,
                     plan,
@@ -114,8 +121,17 @@ export default function PlanSelector({
                     email: method !== "whatsapp" ? email : undefined,
                 }),
             })
+            bot.reset()
+            // A failed spam check is the one error we surface — otherwise the email-only path would silently go nowhere.
+            const botMessage = res.ok ? null : getBotErrorMessage(await res.json().catch(() => null))
+            if (botMessage) {
+                setSending(false)
+                toast.error(botMessage)
+                return
+            }
         } catch {
             // Ignore — selection still proceeds via WhatsApp/email below.
+            bot.reset()
         }
 
         if (method === "whatsapp" || method === "both") {
@@ -388,6 +404,9 @@ export default function PlanSelector({
                         Pre-filled from your details — edit if this isn&apos;t the best way to reach you.
                     </p>
                 ) : null}
+
+                <Honeypot id="ps-website" onMount={bot.honeypot} />
+                <Turnstile {...bot.turnstileProps} className="mt-4" />
 
                 <button
                     type="button"

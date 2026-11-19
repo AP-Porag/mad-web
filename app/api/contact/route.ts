@@ -2,6 +2,8 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 
+import { botBlockedResponse, runBotChecks } from "@/lib/bot-protection"
+import { BOT_ACTIONS, botFieldsSchema } from "@/lib/bot-protection-shared"
 import { getContactSubmissionsCollection, isDbConfigured } from "@/lib/mongodb"
 import { dispatchNotification } from "@/lib/notifications"
 
@@ -27,7 +29,7 @@ const contactSchema = z.object({
   description: z.string().min(30).max(1000),
   budget: z.enum(BUDGET_OPTIONS),
   timeline: z.enum(TIMELINE_OPTIONS),
-})
+}).merge(botFieldsSchema)
 
 const RATE_LIMIT = 5
 const WINDOW_MS = 60_000
@@ -74,6 +76,13 @@ export async function POST(request: Request): Promise<NextResponse> {
       { ok: false, error: "validation_failed", issues: parsed.error.flatten() },
       { status: 400 },
     )
+  }
+
+  const bot = await runBotChecks(parsed.data, { ip, action: BOT_ACTIONS.contact })
+  if (!bot.ok) {
+    // Honeypot: pretend success, store nothing, notify no one.
+    if (bot.silent) return NextResponse.json({ ok: true, partialFailures: [] }, { status: 200 })
+    return botBlockedResponse(bot)
   }
 
   const data = parsed.data

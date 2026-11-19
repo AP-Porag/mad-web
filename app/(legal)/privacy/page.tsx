@@ -11,7 +11,7 @@ import { buildBreadcrumbJsonLd, buildMetadata } from "@/lib/seo"
 import { SITE } from "@/lib/site"
 
 const PATH = "/privacy"
-const LAST_UPDATED = "2026-06-09"
+const LAST_UPDATED = "2026-11-19"
 
 export function generateMetadata(): Metadata {
     return buildMetadata({
@@ -75,6 +75,13 @@ export default function PrivacyPolicyPage(): React.JSX.Element {
                         viewed, approximate location, and device type. Nothing optional
                         loads until you accept it.
                     </li>
+                    <li>
+                        <strong>Spam-protection signals.</strong> When you use one of our
+                        forms or the chat, we check that a real person sent it. This
+                        involves your IP address, browser details, and how long the form
+                        was open. See &ldquo;How we protect our forms from spam&rdquo;
+                        below.
+                    </li>
                 </ul>
 
                 <h2>How we use it</h2>
@@ -88,6 +95,54 @@ export default function PrivacyPolicyPage(): React.JSX.Element {
                 <p>
                     We do not sell your data. We do not run ad-profiling on your personal
                     information.
+                </p>
+
+                <h2>How we protect our forms from spam</h2>
+                <p>
+                    Our contact form, cost estimator, booking form, testimonial form,
+                    newsletter signup, hosting selection form, and chat are protected
+                    against automated spam. We use three checks:
+                </p>
+                <ul>
+                    <li>
+                        <strong>A hidden field.</strong> Each form has a field people
+                        can&rsquo;t see. Bots often fill it in. If it is filled, we discard
+                        the submission.
+                    </li>
+                    <li>
+                        <strong>A timing check.</strong> We measure how long a form was
+                        open before it was sent. Submissions sent faster than a person
+                        could type are rejected. We don&rsquo;t store this number.
+                    </li>
+                    <li>
+                        <strong>Cloudflare Turnstile.</strong> A verification service from
+                        Cloudflare, Inc. It runs in the background and usually needs no
+                        action from you. Sometimes it asks you to tick a box. To tell
+                        people from bots, Cloudflare processes signals such as your IP
+                        address, browser and device details (like the user agent and TLS
+                        fingerprint), and the page you are on. Cloudflare states these
+                        signals are not used to identify, profile, or target you.
+                    </li>
+                </ul>
+                <p>
+                    We use these checks because we have a legitimate interest in keeping
+                    our forms secure and our inbox free of spam. They are strictly
+                    necessary to send a form, so they run without analytics consent. If
+                    the check can&rsquo;t load (for example, because of a browser
+                    blocker), you can always email us directly instead.
+                </p>
+                <p>
+                    Cloudflare acts as our processor when it runs these checks, and as an
+                    independent controller when it uses the signals to improve its bot
+                    detection. Read the{" "}
+                    <a
+                        href="https://www.cloudflare.com/turnstile-privacy-policy/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        Cloudflare Turnstile privacy addendum
+                    </a>{" "}
+                    for details.
                 </p>
 
                 <h2>Third-party services we use</h2>
@@ -111,6 +166,11 @@ export default function PrivacyPolicyPage(): React.JSX.Element {
                     <li>
                         <strong>MongoDB Atlas</strong> &mdash; stores form submissions,
                         bookings, and chat sessions securely.
+                    </li>
+                    <li>
+                        <strong>Cloudflare Turnstile</strong> &mdash; checks that form and
+                        chat submissions come from a real person, not a bot. Loads only
+                        when you use a form or open the chat.
                     </li>
                 </ul>
 

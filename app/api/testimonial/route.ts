@@ -3,6 +3,8 @@ import { NextResponse } from "next/server"
 
 import { z } from "zod"
 
+import { botBlockedResponse, runBotChecks } from "@/lib/bot-protection"
+import { BOT_ACTIONS, botFieldsSchema } from "@/lib/bot-protection-shared"
 import { dispatchNotification } from "@/lib/notifications"
 import {
   getTestimonialsCollection,
@@ -28,7 +30,7 @@ const testimonialSchema = z.object({
   logoDataUrl: z.string().max(2_000_000).optional(),
   email: z.string().email(),
   consent: z.literal(true),
-})
+}).merge(botFieldsSchema)
 
 const RATE_STORE = new Map<string, { count: number; reset: number }>()
 
@@ -59,7 +61,8 @@ function slugify(value: string): string {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
-  if (rateLimited(clientIp(request))) {
+  const ip = clientIp(request)
+  if (rateLimited(ip)) {
     return NextResponse.json(
       { ok: false, error: "rate_limited" },
       { status: 429 }
@@ -79,6 +82,13 @@ export async function POST(request: Request): Promise<NextResponse> {
       { ok: false, error: "validation_failed", issues: parsed.error.flatten() },
       { status: 400 }
     )
+  }
+
+  const bot = await runBotChecks(parsed.data, { ip, action: BOT_ACTIONS.testimonial })
+  if (!bot.ok) {
+    // Honeypot: pretend success, store nothing.
+    if (bot.silent) return NextResponse.json({ ok: true, partialFailures: [] }, { status: 200 })
+    return botBlockedResponse(bot)
   }
 
   const data = parsed.data

@@ -4,6 +4,8 @@ import { NextResponse } from "next/server"
 import { nanoid } from "nanoid"
 import { z } from "zod"
 
+import { botBlockedResponse, runBotChecks } from "@/lib/bot-protection"
+import { BOT_ACTIONS, botFieldsSchema } from "@/lib/bot-protection-shared"
 import { sendEstimateEmail } from "@/lib/email"
 import {
   calculateEstimate,
@@ -56,7 +58,7 @@ const payloadSchema = z.object({
   email: z.string().email().max(320),
   sessionId: z.string().max(128).optional(),
   source: z.string().max(128).optional(),
-})
+}).merge(botFieldsSchema)
 
 function getClientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for")
@@ -79,6 +81,13 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
   const estimate = calculateEstimate(answers)
   const token = nanoid(16)
+
+  const bot = await runBotChecks(parsed, { ip: getClientIp(request), action: BOT_ACTIONS.estimate })
+  if (!bot.ok) {
+    // Honeypot: show the estimate as usual, but store nothing and email no one.
+    if (bot.silent) return NextResponse.json({ ok: true, token, estimate }, { status: 200 })
+    return botBlockedResponse(bot)
+  }
   const partialFailures: string[] = []
 
   const estimatesCollection = await getEstimatesCollection()

@@ -10,10 +10,13 @@ import { ArrowRight, Loader2 } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
 
+import { Turnstile } from "@/components/shared/Turnstile"
+import { useBotProtection } from "@/components/shared/useBotProtection"
 import { Button } from "@/components/ui/button"
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { BOT_ACTIONS, getBotErrorMessage } from "@/lib/bot-protection-shared"
 import { buildConfirmedPath } from "@/lib/booking/links"
 import { bookingFormSchema, type BookingFormValues } from "@/lib/booking/schema"
 import type { ApiSlot, BookingResponse, BookingSource } from "@/lib/booking/types"
@@ -41,6 +44,8 @@ export function BookingForm({
 }: BookingFormProps): React.JSX.Element {
     const router = useRouter()
     const [submitting, setSubmitting] = useState<boolean>(false)
+    // This form keeps its own registered honeypot ("website"); the hook adds timing + Turnstile.
+    const bot = useBotProtection(BOT_ACTIONS.booking)
     const fallbackError = `Something went wrong. Try again or email ${contactEmail} directly.`
 
     const {
@@ -60,11 +65,14 @@ export function BookingForm({
         let succeeded = false
 
         try {
+            const { elapsedMs, turnstileToken } = await bot.collect()
             const res = await fetch("/api/book", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     ...values,
+                    elapsedMs,
+                    ...(turnstileToken ? { turnstileToken } : {}),
                     start: slot.start,
                     timezone: timeZone,
                     source,
@@ -72,6 +80,15 @@ export function BookingForm({
                 }),
             })
             const data = (await res.json()) as BookingResponse
+
+            // Turnstile tokens are single-use — get a fresh one for any retry.
+            if (!res.ok || !data.ok) bot.reset()
+
+            const botMessage = getBotErrorMessage(data)
+            if (botMessage) {
+                toast.error(botMessage)
+                return
+            }
 
             if (res.status === 409) {
                 toast.error(data.ok ? "That time was just booked. Please pick another slot." : data.message)
@@ -96,6 +113,7 @@ export function BookingForm({
                 }),
             )
         } catch {
+            bot.reset()
             toast.error(fallbackError)
         } finally {
             if (!succeeded) setSubmitting(false)
@@ -192,6 +210,8 @@ export function BookingForm({
                     <label htmlFor="booking-website">Website</label>
                     <input id="booking-website" type="text" tabIndex={-1} autoComplete="off" {...register("website")} />
                 </div>
+
+                <Turnstile {...bot.turnstileProps} />
 
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-xs leading-relaxed text-muted-foreground">

@@ -24,6 +24,10 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
+import { Honeypot } from "@/components/shared/Honeypot"
+import { Turnstile } from "@/components/shared/Turnstile"
+import { useBotProtection } from "@/components/shared/useBotProtection"
+import { BOT_ACTIONS, getBotErrorMessage } from "@/lib/bot-protection-shared"
 
 const BUDGET_OPTIONS = [
     "Under $1,500",
@@ -65,6 +69,7 @@ const DEFAULT_VALUES: ContactValues = {
 
 export function ContactForm(): React.JSX.Element {
     const [submitted, setSubmitted] = useState(false)
+    const bot = useBotProtection(BOT_ACTIONS.contact)
 
     const form = useForm<ContactValues>({
         resolver: zodResolver(contactSchema),
@@ -74,13 +79,20 @@ export function ContactForm(): React.JSX.Element {
 
     async function onSubmit(values: ContactValues): Promise<void> {
         try {
+            const botFields = await bot.collect()
             const res = await fetch("/api/contact", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(values),
+                body: JSON.stringify({ ...values, ...botFields }),
             })
 
             if (!res.ok) {
+                const botMessage = getBotErrorMessage(await res.json().catch(() => null))
+                if (botMessage) {
+                    bot.reset()
+                    toast.error(botMessage)
+                    return
+                }
                 throw new Error(`Request failed: ${res.status}`)
             }
 
@@ -88,6 +100,7 @@ export function ContactForm(): React.JSX.Element {
             toast.success("Thanks — we got it. Reply within 24 hours.")
             form.reset(DEFAULT_VALUES)
         } catch {
+            bot.reset()
             toast.error(
                 "Something went wrong. Try again or email hello@madbrain.dev directly.",
             )
@@ -266,6 +279,9 @@ export function ContactForm(): React.JSX.Element {
                         )}
                     />
                 </div>
+
+                <Honeypot id="contact-website" onMount={bot.honeypot} />
+                <Turnstile {...bot.turnstileProps} />
 
                 <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto">
                     {isSubmitting ? (

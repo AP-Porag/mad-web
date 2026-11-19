@@ -3,6 +3,9 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
 
+import { botBlockedResponse, runBotChecks } from "@/lib/bot-protection"
+import { BOT_ACTIONS, botFieldsSchema } from "@/lib/bot-protection-shared"
+import { getClientIp } from "@/lib/booking/rate-limit"
 import {
   getNewsletterCollection,
   isDbConfigured,
@@ -15,7 +18,7 @@ const NewsletterPayloadSchema = z.object({
   email: z.string().trim().email(),
   source: z.string().trim().min(1).max(64).optional().default("footer"),
   consent: z.boolean().optional().default(true),
-})
+}).merge(botFieldsSchema)
 
 type NewsletterDocument = {
   email: string
@@ -43,6 +46,16 @@ export async function POST(request: Request): Promise<NextResponse> {
       { ok: false, error: "invalid_payload" },
       { status: 422 }
     )
+  }
+
+  const bot = await runBotChecks(parsed.data, {
+    ip: getClientIp(request),
+    action: BOT_ACTIONS.newsletter,
+  })
+  if (!bot.ok) {
+    // Honeypot: pretend success, store nothing.
+    if (bot.silent) return NextResponse.json({ ok: true }, { status: 200 })
+    return botBlockedResponse(bot)
   }
 
   const document: NewsletterDocument = {

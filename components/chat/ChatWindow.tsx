@@ -8,6 +8,8 @@ import { AnimatePresence, motion, type PanInfo } from "motion/react"
 import { toast } from "sonner"
 
 import { AlyssaAvatar } from "@/components/chat/AlyssaAvatar"
+import { Honeypot } from "@/components/shared/Honeypot"
+import { Turnstile } from "@/components/shared/Turnstile"
 import {
     useChatScaffold,
     type PendingAttachment,
@@ -41,7 +43,7 @@ function formatBytes(bytes: number): string {
 }
 
 export function ChatWindow({ open, onClose }: ChatWindowProps): React.JSX.Element {
-    const { messages, input, setInput, attachment, setAttachment, send, sending } =
+    const { messages, input, setInput, attachment, setAttachment, send, sending, verification } =
         useChatScaffold(open)
     const inputRef = useRef<HTMLInputElement>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
@@ -183,6 +185,12 @@ export function ChatWindow({ open, onClose }: ChatWindowProps): React.JSX.Elemen
                     </div>
 
                     <div className="border-t border-border p-3">
+                        {verification.needed ? (
+                            <>
+                                <Honeypot id="alyssa-website" onMount={verification.honeypot} />
+                                <Turnstile {...verification.turnstileProps} className="mb-2 flex justify-center" />
+                            </>
+                        ) : null}
                         {attachment ? (
                             <div className="mb-2 flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-2">
                                 <Paperclip

@@ -18,11 +18,13 @@ import {
     sendChatFollowUpEmail,
     sendPersonalizedFollowUpEmail,
 } from "@/lib/email"
+import { chatVerificationRequired, isChatTokenValid } from "@/lib/bot-protection"
 import { isDbConfigured } from "@/lib/mongodb"
 import { dispatchNotification } from "@/lib/notifications"
 
 const summarySchema = z.object({
     sessionId: z.string().min(8).max(64),
+    chatToken: z.string().max(256).optional(),
     page: z.string().min(1).max(512).optional().default("/"),
     messages: z
         .array(
@@ -80,6 +82,11 @@ export async function POST(request: Request): Promise<NextResponse> {
     }
 
     const data = parsed.data
+
+    if (!isChatTokenValid(data.sessionId, data.chatToken)) {
+        return chatVerificationRequired()
+    }
+
     const result = await generateChatSummary(data.messages as ChatTurn[])
 
     if (!result) {

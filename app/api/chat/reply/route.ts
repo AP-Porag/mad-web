@@ -4,6 +4,7 @@ import { z } from "zod"
 import * as XLSX from "xlsx"
 
 import { generateChatReply, type AiAttachment, type ChatTurn } from "@/lib/ai"
+import { chatVerificationRequired, isChatTokenValid } from "@/lib/bot-protection"
 import { addAttachment, addMessage } from "@/lib/chat"
 
 const MAX_FILE_BYTES = 3 * 1024 * 1024 // 3 MB (Vercel request body limit safety)
@@ -22,6 +23,7 @@ const ALLOWED_TYPES = [
 
 const replySchema = z.object({
     sessionId: z.string().min(8).max(64),
+    chatToken: z.string().max(256).optional(),
     messages: z
         .array(
             z.object({
@@ -115,6 +117,10 @@ export async function POST(request: Request): Promise<NextResponse> {
     }
 
     const data = parsed.data
+
+    if (!isChatTokenValid(data.sessionId, data.chatToken)) {
+        return chatVerificationRequired()
+    }
 
     // Prepare the attachment (if any): extract spreadsheets, size-check everything.
     let aiAttachment: AiAttachment | undefined

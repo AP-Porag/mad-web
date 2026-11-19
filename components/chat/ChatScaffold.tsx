@@ -2,6 +2,10 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { toast } from "sonner"
+
+import { useBotProtection, type BotProtection } from "@/components/shared/useBotProtection"
+import { BOT_ACTIONS, getBotErrorMessage } from "@/lib/bot-protection-shared"
 
 export type ChatRole = "user" | "alyssa" | "human"
 
@@ -26,6 +30,9 @@ export type UiMessage = {
     actions?: ChatAction[]
 }
 
+const VERIFY_FAILED_MESSAGE =
+    "We couldn't confirm you're not a bot. Refresh the page and try again, or email hello@madbrain.dev."
+
 const CANNED_REPLY =
     "Thanks — our team has been notified and will respond shortly. In the meantime, you can browse our services or book a call directly."
 
@@ -38,6 +45,7 @@ const MAX_STORED_MESSAGES = 60
 
 type PersistedState = {
     sessionId: string | null
+    chatToken?: string | null
     started: boolean
     greeted: boolean
     messages: UiMessage[]
@@ -144,6 +152,12 @@ export type ChatScaffold = {
     setAttachment: (file: PendingAttachment | null) => void
     send: () => Promise<void>
     sending: boolean
+    /** Honeypot + Turnstile are only rendered until the session is verified once. */
+    verification: {
+        needed: boolean
+        honeypot: BotProtection["honeypot"]
+        turnstileProps: BotProtection["turnstileProps"]
+    }
 }
 
 export function useChatScaffold(open: boolean): ChatScaffold {
@@ -163,6 +177,12 @@ export function useChatScaffold(open: boolean): ChatScaffold {
     const returnGapMsRef = useRef<number>(0)
     const isReturningRef = useRef(false)
     const greetingRef = useRef<string>("")
+    const chatTokenRef = useRef<string | null>(null)
+    const [verified, setVerified] = useState<boolean>(() =>
+        typeof window !== "undefined" && Boolean(loadState()?.chatToken),
+    )
+    const bot = useBotProtection(BOT_ACTIONS.chat)
+    const { collect: collectBotFields, reset: resetBot } = bot
 
     // ---- Restore persisted conversation (30-day session) ----
     useEffect(() => {
@@ -176,6 +196,7 @@ export function useChatScaffold(open: boolean): ChatScaffold {
         if (!state || state.messages.length === 0) return
 
         sessionIdRef.current = state.sessionId
+        chatTokenRef.current = state.chatToken ?? null
         startedRef.current = state.started
         greetedRef.current = state.greeted
         userMsgCountRef.current = state.userMsgCount
@@ -206,6 +227,7 @@ export function useChatScaffold(open: boolean): ChatScaffold {
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         sessionId: state.sessionId,
+                        chatToken: state.chatToken ?? undefined,
                         from: "alyssa",
                         body: reGreeting,
                     }),
@@ -222,6 +244,7 @@ export function useChatScaffold(open: boolean): ChatScaffold {
         try {
             const state: PersistedState = {
                 sessionId: sessionIdRef.current,
+                chatToken: chatTokenRef.current,
                 started: startedRef.current,
                 greeted: greetedRef.current,
                 messages: messages.slice(-MAX_STORED_MESSAGES),
@@ -264,6 +287,7 @@ export function useChatScaffold(open: boolean): ChatScaffold {
         const page = typeof window !== "undefined" ? window.location.pathname : "/"
         const payload = JSON.stringify({
             sessionId,
+            chatToken: chatTokenRef.current ?? undefined,
             page,
             messages: history.slice(-40),
             allowFollowUpEmail: followUpEmailAllowedRef.current,
@@ -291,15 +315,53 @@ export function useChatScaffold(open: boolean): ChatScaffold {
         return () => window.removeEventListener("pagehide", onPageHide)
     }, [requestSummary])
 
+    /** Verifies the session once (honeypot + timing + Turnstile) and stores the signed chat token. */
+    const verifySession = useCallback(
+        async (sessionId: string): Promise<{ ok: true } | { ok: false; message: string }> => {
+            try {
+                const botFields = await collectBotFields()
+                const res = await fetch("/api/chat/verify", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ sessionId, ...botFields }),
+                })
+                const data = (await res.json().catch(() => null)) as { chatToken?: string } | null
+                resetBot()
+                if (res.ok && data?.chatToken) {
+                    chatTokenRef.current = data.chatToken
+                    setVerified(true)
+                    return { ok: true }
+                }
+                return { ok: false, message: getBotErrorMessage(data) ?? VERIFY_FAILED_MESSAGE }
+            } catch {
+                resetBot()
+                return { ok: false, message: VERIFY_FAILED_MESSAGE }
+            }
+        },
+        [collectBotFields, resetBot],
+    )
+
     const send = useCallback(async () => {
         const body = input.trim()
         const file = attachment
         if ((!body && !file) || sending) return
 
+        setSending(true)
+
+        // One human check per chat session, before anything reaches the API.
+        if (!chatTokenRef.current) {
+            if (!sessionIdRef.current) sessionIdRef.current = uid()
+            const verification = await verifySession(sessionIdRef.current)
+            if (!verification.ok) {
+                setSending(false)
+                toast.error(verification.message)
+                return
+            }
+        }
+
         const displayBody = body || `Sent a file: ${file?.name ?? ""}`
         setInput("")
         setAttachment(null)
-        setSending(true)
 
         setMessages((prev) => [
             ...prev,
@@ -319,18 +381,19 @@ export function useChatScaffold(open: boolean): ChatScaffold {
         const referrer =
             typeof document !== "undefined" && document.referrer ? document.referrer : "direct"
 
-        let sessionId = sessionIdRef.current
+        // Session id was created (and verified) above; keep using it.
+        const sessionId = sessionIdRef.current
+        const chatToken = chatTokenRef.current ?? undefined
 
         try {
             if (!startedRef.current) {
                 startedRef.current = true
-                sessionId = uid()
-                sessionIdRef.current = sessionId
                 await fetch("/api/chat/start", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         sessionId,
+                        chatToken,
                         visitorId: getVisitorId(),
                         page,
                         referrer,
@@ -343,7 +406,7 @@ export function useChatScaffold(open: boolean): ChatScaffold {
                 await fetch("/api/chat/message", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ sessionId, from: "user", body: displayBody }),
+                    body: JSON.stringify({ sessionId, chatToken, from: "user", body: displayBody }),
                 })
             }
         } catch (err) {
@@ -358,6 +421,7 @@ export function useChatScaffold(open: boolean): ChatScaffold {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     sessionId,
+                    chatToken,
                     messages: historyRef.current.slice(-30),
                     context: {
                         timezone: getTimezone(),
@@ -382,6 +446,10 @@ export function useChatScaffold(open: boolean): ChatScaffold {
             if (res.ok) {
                 const data = (await res.json()) as { reply?: string | null }
                 replyText = data.reply ?? null
+            } else if (res.status === 401) {
+                // Token expired or invalid — the next message re-verifies.
+                chatTokenRef.current = null
+                setVerified(false)
             }
         } catch (err) {
             console.error("[chat] reply failed", err)
@@ -412,7 +480,7 @@ export function useChatScaffold(open: boolean): ChatScaffold {
                 void fetch("/api/chat/message", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ sessionId, from: "alyssa", body: CANNED_REPLY }),
+                    body: JSON.stringify({ sessionId, chatToken, from: "alyssa", body: CANNED_REPLY }),
                 }).catch((err) => console.error("[chat] fallback persist failed", err))
             }
         }
@@ -426,7 +494,20 @@ export function useChatScaffold(open: boolean): ChatScaffold {
         ) {
             requestSummary("interval")
         }
-    }, [input, attachment, sending, requestSummary])
+    }, [input, attachment, sending, requestSummary, verifySession])
 
-    return { messages, input, setInput, attachment, setAttachment, send, sending }
+    return {
+        messages,
+        input,
+        setInput,
+        attachment,
+        setAttachment,
+        send,
+        sending,
+        verification: {
+            needed: !verified,
+            honeypot: bot.honeypot,
+            turnstileProps: bot.turnstileProps,
+        },
+    }
 }

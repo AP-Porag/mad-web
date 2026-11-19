@@ -3,6 +3,9 @@ import { NextResponse } from "next/server"
 
 import { z } from "zod"
 
+import { botBlockedResponse, runBotChecks } from "@/lib/bot-protection"
+import { BOT_ACTIONS, botFieldsSchema } from "@/lib/bot-protection-shared"
+import { getClientIp } from "@/lib/booking/rate-limit"
 import { sendEmail } from "@/lib/email"
 import { sendTelegramMessage } from "@/lib/telegram"
 import {
@@ -26,7 +29,7 @@ const SelectionSchema = z.object({
   method: z.enum(["whatsapp", "email", "both"]),
   whatsapp: z.string().max(40).optional(),
   email: z.string().email().optional(),
-})
+}).merge(botFieldsSchema)
 
 function buildLines(plan: PlanId, selectedIds: string[]): string[] {
   const kept = SETUP_ADDONS.filter((a) => selectedIds.includes(a.id))
@@ -43,6 +46,13 @@ export async function POST(request: Request): Promise<NextResponse> {
     parsed = SelectionSchema.parse(json)
   } catch {
     return NextResponse.json({ ok: false, error: "invalid_payload" }, { status: 400 })
+  }
+
+  const bot = await runBotChecks(parsed, { ip: getClientIp(request), action: BOT_ACTIONS.hosting })
+  if (!bot.ok) {
+    // Honeypot: pretend success, email no one.
+    if (bot.silent) return NextResponse.json({ ok: true, partialFailures: [] })
+    return botBlockedResponse(bot)
   }
 
   const plan = getPlan(parsed.plan)
