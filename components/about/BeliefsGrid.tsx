@@ -1,4 +1,4 @@
-// components/about/BeliefsGrid.tsx
+// components/about/BeliefsGrid.tsx a file
 import { cn } from "@/lib/utils"
 
 type Belief = {
