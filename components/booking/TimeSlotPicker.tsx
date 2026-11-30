@@ -16,7 +16,10 @@ type TimeSlotPickerProps = {
 const SLOT_BASE =
     "flex h-10 w-full items-center justify-center rounded-lg border text-sm font-medium tabular-nums transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-card"
 
-export function TimeSlotPicker({ slots, selectedStart, onSelectAction }: TimeSlotPickerProps): React.JSX.Element {
+export function TimeSlotPicker({ slots: allSlots, selectedStart, onSelectAction }: TimeSlotPickerProps): React.JSX.Element {
+    // Slots inside the minimum-notice window are hidden entirely rather than shown as disabled.
+    const slots = allSlots.filter((slot) => slot.available || slot.reason === "booked")
+
     if (slots.length === 0) {
         return <p className="text-sm text-muted-foreground">No times on this day.</p>
     }
@@ -33,7 +36,7 @@ export function TimeSlotPicker({ slots, selectedStart, onSelectAction }: TimeSlo
                     const label = format(new Date(slot.start), "h:mm a")
 
                     if (!slot.available) {
-                        const reason = slot.reason === "booked" ? "Slot booked" : "Too soon to book"
+                        const reason = "Slot booked"
                         return (
                             <li key={slot.start}>
                                 <Tooltip>
