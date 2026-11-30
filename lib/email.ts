@@ -1,51 +1,53 @@
 // lib/email.ts
-import { Resend } from "resend"
+import { Resend } from "resend";
 
-import { getServiceBySlug } from "@/content/services"
-import { isConfigured } from "@/lib/env"
+import { getServiceBySlug } from "@/content/services";
+import { isConfigured } from "@/lib/env";
 import {
+  buildEstimateRows,
   formatPrice,
   type EstimateResult,
   type EstimatorAnswers,
-} from "@/lib/estimator"
-import { SITE } from "@/lib/site"
+} from "@/lib/estimator";
+import { SITE } from "@/lib/site";
 
-const API_KEY = process.env.RESEND_API_KEY
+const API_KEY = process.env.RESEND_API_KEY;
 const FROM_ADDRESS =
-    process.env.RESEND_FROM_EMAIL ?? "Mad Brain <hello@madbrain.dev>"
+  process.env.RESEND_FROM_EMAIL ?? "Mad Brain <hello@madbrain.dev>";
 
-export const ALYSSA_FROM = "Alyssa at Mad Brain <alyssa@madbrain.dev>"
-export const ALYSSA_REPLY_TO = "alyssa@madbrain.dev"
+export const ALYSSA_FROM = "Alyssa at Mad Brain <alyssa@madbrain.dev>";
+export const ALYSSA_REPLY_TO = "alyssa@madbrain.dev";
 
-let cachedClient: Resend | null = null
+let cachedClient: Resend | null = null;
 
 function getClient(): Resend | null {
-  if (!isConfigured(API_KEY)) return null
-  if (cachedClient) return cachedClient
-  cachedClient = new Resend(API_KEY as string)
-  return cachedClient
+  if (!isConfigured(API_KEY)) return null;
+  if (cachedClient) return cachedClient;
+  cachedClient = new Resend(API_KEY as string);
+  return cachedClient;
 }
 
 export type SendEmailInput = {
-  readonly to: string | ReadonlyArray<string>
-  readonly subject: string
-  readonly html: string
-  readonly text?: string
-  readonly replyTo?: string
-  readonly from?: string
-  readonly attachments?: Array<{           // ← Add this
-    filename: string
-    content: string | Buffer             // For ICS, use Buffer
-    content_type?: string                // MIME type
-  }>
-}
+  readonly to: string | ReadonlyArray<string>;
+  readonly subject: string;
+  readonly html: string;
+  readonly text?: string;
+  readonly replyTo?: string;
+  readonly from?: string;
+  readonly attachments?: Array<{
+    // ← Add this
+    filename: string;
+    content: string | Buffer; // For ICS, use Buffer
+    content_type?: string; // MIME type
+  }>;
+};
 
 export type SendEmailResult = {
-  readonly skipped: boolean
-  readonly success: boolean
-  readonly error?: string
-  readonly id?: string
-}
+  readonly skipped: boolean;
+  readonly success: boolean;
+  readonly error?: string;
+  readonly id?: string;
+};
 
 /**
  * Sends a transactional email via Resend.
@@ -55,12 +57,12 @@ export type SendEmailResult = {
  * returns { skipped: true } without throwing.
  */
 export async function sendEmail(
-    input: SendEmailInput,
+  input: SendEmailInput,
 ): Promise<SendEmailResult> {
-  const client = getClient()
+  const client = getClient();
   if (!client) {
-    console.warn("[email] RESEND_API_KEY not configured, skipping send")
-    return { skipped: true, success: false }
+    console.warn("[email] RESEND_API_KEY not configured, skipping send");
+    return { skipped: true, success: false };
   }
 
   try {
@@ -71,16 +73,16 @@ export async function sendEmail(
       html: input.html,
       text: input.text,
       replyTo: input.replyTo,
-    })
+    });
     if (result.error) {
-      console.warn("[email] send failed:", result.error)
-      return { skipped: false, success: false, error: result.error.message }
+      console.warn("[email] send failed:", result.error);
+      return { skipped: false, success: false, error: result.error.message };
     }
-    return { skipped: false, success: true, id: result.data?.id }
+    return { skipped: false, success: true, id: result.data?.id };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "unknown_error"
-    console.warn("[email] send threw:", message)
-    return { skipped: false, success: false, error: message }
+    const message = error instanceof Error ? error.message : "unknown_error";
+    console.warn("[email] send threw:", message);
+    return { skipped: false, success: false, error: message };
   }
 }
 
@@ -89,40 +91,56 @@ export async function sendEmail(
 // ---------------------------------------------------------------------------
 
 type SendEstimateEmailInput = {
-  to: string
-  token: string
-  answers: EstimatorAnswers
-  estimate: EstimateResult
-}
+  to: string;
+  token: string;
+  answers: EstimatorAnswers;
+  estimate: EstimateResult;
+};
 
 export async function sendEstimateEmail(
-    input: SendEstimateEmailInput,
+  input: SendEstimateEmailInput,
 ): Promise<SendEmailResult> {
-  const { to, token, answers, estimate } = input
-  const service = getServiceBySlug(answers.service)
-  const serviceTitle = service?.title ?? "your project"
-  const range = `${formatPrice(estimate.priceLow)} – ${formatPrice(estimate.priceHigh)}`
-  const timeline = `${estimate.timelineWeeksLow}–${estimate.timelineWeeksHigh} weeks`
+  const { to, token, answers, estimate } = input;
+  const service = getServiceBySlug(answers.service);
+  const serviceTitle = service?.title ?? "your project";
+  const range = `${formatPrice(estimate.priceLow)} – ${formatPrice(estimate.priceHigh)}`;
+  const timeline = `${estimate.timelineWeeksLow}–${estimate.timelineWeeksHigh} weeks`;
 
-  const interestedUrl = `${SITE.url}/api/intent/${token}?action=interested`
-  const adjustUrl = `${SITE.url}/api/intent/${token}?action=adjust`
-  const laterUrl = `${SITE.url}/api/intent/${token}?action=later`
+  const interestedUrl = `${SITE.url}/api/intent/${token}?action=interested`;
+  const adjustUrl = `${SITE.url}/api/intent/${token}?action=adjust`;
+  const laterUrl = `${SITE.url}/api/intent/${token}?action=later`;
 
-  const featureCount = answers.features.length
+  const featureCount = answers.features.length;
   const sizeLabel =
-      answers.size === "focused"
-          ? "focused"
-          : answers.size === "medium"
-              ? "medium"
-              : "large"
+    answers.size === "focused"
+      ? "focused"
+      : answers.size === "medium"
+        ? "medium"
+        : "large";
   const speedLabel =
-      answers.speed === "asap"
-          ? "as soon as possible"
-          : answers.speed === "normal"
-              ? "a normal timeline"
-              : "a flexible timeline"
+    answers.speed === "asap"
+      ? "as soon as possible"
+      : answers.speed === "normal"
+        ? "a normal timeline"
+        : "a flexible timeline";
 
-  const subject = `Your estimate for ${serviceTitle} — Mad Brain`
+  const subject = `Your estimate for ${serviceTitle} — Mad Brain`;
+
+  // Everything the client entered, in the same order as the estimator.
+  const answerRows = buildEstimateRows(answers, estimate, serviceTitle).filter(
+    (row) =>
+      row.label !== "Estimated range" && row.label !== "Estimated timeline",
+  );
+  const answersText = answerRows.map((row) => `${row.label}: ${row.value}`);
+  const answersHtml = answerRows
+    .map(
+      (row) => `
+        <tr>
+          <td style="padding:10px 12px;border-bottom:1px solid #E5E1D6;font-size:12px;letter-spacing:0.06em;text-transform:uppercase;color:#6B7280;vertical-align:top;white-space:nowrap;">${escapeHtmlText(row.label)}</td>
+          <td style="padding:10px 12px;border-bottom:1px solid #E5E1D6;font-size:14px;color:#0A0E1A;line-height:1.6;white-space:pre-line;">${escapeHtmlText(row.value)}</td>
+        </tr>`,
+    )
+    .join("");
 
   const text = [
     `Hi there,`,
@@ -134,6 +152,9 @@ export async function sendEstimateEmail(
     `Estimated range: ${range}`,
     `Estimated timeline: ${timeline}`,
     ``,
+    `Your answers:`,
+    ...answersText,
+    ``,
     `This is a starting range based on what you told us. The final number depends on what we discover during the discovery call.`,
     ``,
     `This works — let's talk: ${interestedUrl}`,
@@ -142,7 +163,7 @@ export async function sendEstimateEmail(
     ``,
     `— Mad Brain`,
     `${SITE.url}`,
-  ].join("\n")
+  ].join("\n");
 
   const html = `
   <div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:0 auto;color:#0A0E1A;">
@@ -155,6 +176,9 @@ export async function sendEstimateEmail(
       <p style="margin:6px 0 0;font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:600;">${range}</p>
       <p style="margin:10px 0 0;font-size:14px;color:#6B7280;">Estimated timeline: ${timeline}</p>
     </div>
+    <p style="margin:24px 0 8px;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#6B7280;">Your answers</p>
+    <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border:1px solid #E5E1D6;border-radius:12px;border-collapse:separate;overflow:hidden;margin:0 0 20px;">${answersHtml}
+    </table>
     <p style="font-size:14px;color:#6B7280;">This is a starting range based on what you told us. The final number depends on what we discover during the discovery call.</p>
     <table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0;">
       <tr><td style="padding-bottom:10px;">
@@ -168,9 +192,9 @@ export async function sendEstimateEmail(
       </td></tr>
     </table>
     <p style="font-size:13px;color:#6B7280;">— Mad Brain · <a href="${SITE.url}" style="color:#6B7280;">${SITE.url.replace("https://", "")}</a></p>
-  </div>`
+  </div>`;
 
-  return sendEmail({ to, subject, html, text })
+  return sendEmail({ to, subject, html, text });
 }
 
 // ---------------------------------------------------------------------------
@@ -179,11 +203,11 @@ export async function sendEstimateEmail(
 // ---------------------------------------------------------------------------
 
 export async function sendChatFollowUpEmail(input: {
-  to: string
-  name?: string
+  to: string;
+  name?: string;
 }): Promise<SendEmailResult> {
-  const greetingName = input.name ? input.name.split(" ")[0] : "there"
-  const subject = "Thanks for chatting with us — Mad Brain"
+  const greetingName = input.name ? input.name.split(" ")[0] : "there";
+  const subject = "Thanks for chatting with us — Mad Brain";
 
   const text = [
     `Hi ${greetingName},`,
@@ -198,7 +222,7 @@ export async function sendChatFollowUpEmail(input: {
     ``,
     `— Alyssa, Client Partner at Mad Brain`,
     `${SITE.url}`,
-  ].join("\n")
+  ].join("\n");
 
   const html = `
   <div style="background:#FAFAF7;padding:32px 16px;">
@@ -220,7 +244,7 @@ export async function sendChatFollowUpEmail(input: {
       </div>
       <p style="font-size:12px;color:#6B7280;margin:20px 0 0;">— Alyssa, Client Partner at Mad Brain · <a href="${SITE.url}" style="color:#6B7280;">${SITE.url.replace("https://", "")}</a></p>
     </div>
-  </div>`
+  </div>`;
 
   return sendEmail({
     to: input.to,
@@ -229,7 +253,7 @@ export async function sendChatFollowUpEmail(input: {
     text,
     from: ALYSSA_FROM,
     replyTo: ALYSSA_REPLY_TO,
-  })
+  });
 }
 
 // ADDITION to lib/email.ts — append at the end of the file (before escapeHtmlText
@@ -240,20 +264,20 @@ export async function sendChatFollowUpEmail(input: {
 // ---------------------------------------------------------------------------
 
 export async function sendPersonalizedFollowUpEmail(input: {
-  to: string
-  name?: string
-  subject: string
-  paragraphs: string[]
-  options: { title: string; description: string; benefit: string }[]
+  to: string;
+  name?: string;
+  subject: string;
+  paragraphs: string[];
+  options: { title: string; description: string; benefit: string }[];
 }): Promise<SendEmailResult> {
-  const greetingName = input.name ? input.name.split(" ")[0] : "there"
+  const greetingName = input.name ? input.name.split(" ")[0] : "there";
 
   const text = [
     `Hi ${greetingName},`,
     ``,
     ...input.paragraphs.flatMap((p) => [p, ""]),
     ...(input.options.length > 0
-        ? [
+      ? [
           `Proposed directions:`,
           ...input.options.flatMap((o, i) => [
             `${i + 1}. ${o.title}`,
@@ -262,36 +286,36 @@ export async function sendPersonalizedFollowUpEmail(input: {
             ``,
           ]),
         ]
-        : []),
+      : []),
     `Book a call: ${SITE.url}/book`,
     `Cost estimator: ${SITE.url}/tools/project-cost-estimator`,
     ``,
     `— Alyssa, Client Partner at Mad Brain`,
     `${SITE.url}`,
-  ].join("\n")
+  ].join("\n");
 
   const paragraphsHtml = input.paragraphs
-      .map(
-          (p) =>
-              `<p style="margin:0 0 14px;font-size:14px;color:#0A0E1A;line-height:1.6;">${escapeHtmlText(p)}</p>`,
-      )
-      .join("")
+    .map(
+      (p) =>
+        `<p style="margin:0 0 14px;font-size:14px;color:#0A0E1A;line-height:1.6;">${escapeHtmlText(p)}</p>`,
+    )
+    .join("");
 
   const optionsHtml =
-      input.options.length > 0
-          ? `<div style="margin:6px 0 20px;">
+    input.options.length > 0
+      ? `<div style="margin:6px 0 20px;">
           ${input.options
-              .map(
-                  (o, i) => `
+            .map(
+              (o, i) => `
           <div style="border:1px solid #E5E1D6;border-radius:12px;padding:16px;margin:0 0 12px;">
             <p style="margin:0 0 6px;font-size:14px;font-weight:600;color:#0A0E1A;">${i + 1}. ${escapeHtmlText(o.title)}</p>
             <p style="margin:0 0 6px;font-size:13px;color:#0A0E1A;line-height:1.6;">${escapeHtmlText(o.description)}</p>
             <p style="margin:0;font-size:13px;color:#6B7280;line-height:1.6;"><span style="color:#FF5500;font-weight:600;">Why it helps:</span> ${escapeHtmlText(o.benefit)}</p>
           </div>`,
-              )
-              .join("")}
+            )
+            .join("")}
         </div>`
-          : ""
+      : "";
 
   const html = `
   <div style="background:#FAFAF7;padding:32px 16px;">
@@ -312,7 +336,7 @@ export async function sendPersonalizedFollowUpEmail(input: {
       </div>
       <p style="font-size:12px;color:#6B7280;margin:20px 0 0;">— Alyssa, Client Partner at Mad Brain · <a href="${SITE.url}" style="color:#6B7280;">${SITE.url.replace("https://", "")}</a></p>
     </div>
-  </div>`
+  </div>`;
 
   return sendEmail({
     to: input.to,
@@ -321,9 +345,9 @@ export async function sendPersonalizedFollowUpEmail(input: {
     text,
     from: ALYSSA_FROM,
     replyTo: ALYSSA_REPLY_TO,
-  })
+  });
 }
 
 function escapeHtmlText(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
