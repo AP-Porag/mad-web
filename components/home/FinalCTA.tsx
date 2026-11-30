@@ -47,7 +47,7 @@ export function FinalCTA(): React.JSX.Element {
                             variant="outline"
                             className="border-background/30 bg-transparent text-background hover:bg-background/10 hover:text-background focus-visible:ring-accent focus-visible:ring-offset-foreground"
                         >
-                            <Link href="/book">Or book a 15-min call</Link>
+                            <Link href="/book">Or book a 30-min call</Link>
                         </Button>
                     </div>
 

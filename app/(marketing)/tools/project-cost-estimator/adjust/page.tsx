@@ -38,7 +38,7 @@ export default async function AdjustScopePage({ searchParams }: AdjustPageProps)
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Button asChild>
-                    <Link href={token ? `/book?from=${token}` : "/book"}>Book a 15-min call</Link>
+                    <Link href={token ? `/book?from=${token}` : "/book"}>Book a 30-min call</Link>
                 </Button>
                 <Button asChild variant="outline">
                     <a href={mailto}>Email your changes</a>

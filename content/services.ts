@@ -428,7 +428,7 @@ export const services: Service[] = [
       {
         question: "What does an MVP cost?",
         answer:
-          "We don't list a price here because it depends on the feature scope. Use the cost estimator for a rough range, or book a 15-minute call for a number tied to your actual plan.",
+          "We don't list a price here because it depends on the feature scope. Use the cost estimator for a rough range, or book a 30-minute call for a number tied to your actual plan.",
       },
       {
         question: "Will the MVP scale if it works?",

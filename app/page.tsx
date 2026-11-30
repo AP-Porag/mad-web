@@ -20,7 +20,7 @@ const HOME_FAQS: { question: string; answer: string }[] = [
   {
     question: "How do you scope a project?",
     answer:
-      "We start with a 15-minute discovery call to understand the problem. Within 24 hours, you get a written estimate with a clear scope, timeline, and fixed price. No vague proposals or surprise change orders.",
+      "We start with a 30-minute discovery call to understand the problem. Within 24 hours, you get a written estimate with a clear scope, timeline, and fixed price. No vague proposals or surprise change orders.",
   },
   {
     question: "What is the typical timeline?",

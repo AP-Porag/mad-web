@@ -144,7 +144,7 @@ export function ToolPageShell({
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Button asChild size="lg" variant="secondary">
-              <Link href="/book">Book a 15-min call</Link>
+              <Link href="/book">Book a 30-min call</Link>
             </Button>
             <Button
               asChild

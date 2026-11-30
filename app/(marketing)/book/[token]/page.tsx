@@ -90,7 +90,6 @@ export default async function TokenBookingPage({ params }: TokenPageProps): Prom
                         daysOut={7}
                         durationMinutes={BOOKING_CONFIG.slotDurationMinutes}
                         meetingPlatform={BOOKING_CONFIG.meetingPlatform}
-                        hostTimezoneLabel={BOOKING_CONFIG.timezoneLabel}
                         contactEmail={BOOKING_CONFIG.hostEmail}
                         source="estimator_email"
                         estimateToken={token}

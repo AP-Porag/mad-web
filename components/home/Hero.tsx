@@ -102,7 +102,7 @@ export function Hero(): React.JSX.Element {
                     </div>
 
                     <p className="mt-6 text-xs text-muted-foreground">
-                        Free 15-minute discovery call. Scoped estimate within 24 hours.
+                        Free 30-minute discovery call. Scoped estimate within 24 hours.
                     </p>
                 </motion.div>
 

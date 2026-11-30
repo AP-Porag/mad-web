@@ -88,7 +88,17 @@ export async function verifyTurnstileToken(
   }
 
   if (!data.success) {
-    return { ok: false, unreachable: false, codes: data["error-codes"] ?? [] }
+    const codes = data["error-codes"] ?? []
+    // Our own misconfiguration (wrong/missing secret) must not block real visitors.
+    // Fail open like an outage, but log loudly so it shows up in Vercel logs.
+    if (codes.some((code) => code === "invalid-input-secret" || code === "missing-input-secret")) {
+      console.error(
+        `[bot-protection] TURNSTILE_SECRET_KEY is invalid (${codes.join(", ")}). ` +
+          "Check it belongs to the same Cloudflare widget as NEXT_PUBLIC_TURNSTILE_SITE_KEY. Failing open.",
+      )
+      return { ok: false, unreachable: true, codes }
+    }
+    return { ok: false, unreachable: false, codes }
   }
 
   // Test sitekeys return no action — only enforce when Cloudflare reports one.

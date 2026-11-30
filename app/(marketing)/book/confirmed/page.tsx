@@ -17,7 +17,7 @@ type ConfirmedPageProps = {
 const NEXT_STEPS = [
     { title: "Check your inbox", body: "Your confirmation is on its way with the join link and a calendar file." },
     { title: "Jot down the basics", body: "What you're building, who it's for, and where it's stuck. Rough notes are fine." },
-    { title: "Join on time", body: "We keep it to 15 minutes and end with a clear next step." },
+    { title: "Join on time", body: "We keep it to 30 minutes and end with a clear next step." },
 ] as const
 
 function first(value: string | string[] | undefined): string | null {
@@ -46,7 +46,6 @@ export default async function BookingConfirmedPage({ searchParams }: ConfirmedPa
     const timeZone = safeTimeZone(first(params.tz))
 
     const guest = hasSlot ? describeSlot(start, end, timeZone) : null
-    const host = hasSlot ? describeSlot(start, end, BOOKING_CONFIG.timezone) : null
     const icsHref = hasSlot
         ? buildIcsPath({ start: start.toISOString(), end: end.toISOString(), meetLink, name: name || null })
         : null
@@ -68,13 +67,12 @@ export default async function BookingConfirmedPage({ searchParams }: ConfirmedPa
                 {firstName ? `Thanks, ${firstName}. ` : ""}Check your inbox for the confirmation and calendar invite.
             </p>
 
-            {guest && host && (
+            {guest && (
                 <dl className="mt-10 divide-y divide-border rounded-xl border border-border bg-card">
                     <DetailRow label="Date" value={guest.date} />
                     <DetailRow label="Time" value={`${guest.time} – ${guest.endTime} (${guest.zone})`} />
                     <DetailRow label="Length" value={`${BOOKING_CONFIG.slotDurationMinutes} minutes`} />
                     <DetailRow label="Where" value={BOOKING_CONFIG.meetingPlatform} />
-                    <DetailRow label="Our time" value={`${host.time} · ${BOOKING_CONFIG.timezoneLabel}`} muted />
                 </dl>
             )}
 

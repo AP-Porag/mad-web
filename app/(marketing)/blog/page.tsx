@@ -199,7 +199,7 @@ export default async function BlogIndexPage({ searchParams }: BlogPageProps) {
                                 </Link>
                             </Button>
                             <Button asChild variant="outline">
-                                <Link href="/book">Book a 15-min call</Link>
+                                <Link href="/book">Book a 30-min call</Link>
                             </Button>
                         </div>
                     </div>

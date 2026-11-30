@@ -43,7 +43,6 @@ export type BookingCalendarProps = {
     daysOut: number
     durationMinutes: number
     meetingPlatform: string
-    hostTimezoneLabel: string
     contactEmail: string
     source: BookingSource
     estimateToken?: string
@@ -71,7 +70,6 @@ export function BookingCalendar({
     daysOut,
     durationMinutes,
     meetingPlatform,
-    hostTimezoneLabel,
     contactEmail,
     source,
     estimateToken,
@@ -460,12 +458,18 @@ export function BookingCalendar({
                     )}
                 </AnimatePresence>
 
-                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border bg-muted/40 px-4 py-3 text-xs text-muted-foreground sm:px-6">
-                    <span className="inline-flex items-center gap-1.5">
-                        <Globe className="size-3.5" strokeWidth={1.5} aria-hidden="true" />
-                        Times shown in {browserTimeZone ? browserTimeZone.replace(/_/g, " ") : "your local time"}
+                <div className="flex items-start gap-1.5 border-t border-border bg-muted/40 px-4 py-3 text-xs leading-relaxed text-muted-foreground sm:px-6">
+                    <Globe className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.5} aria-hidden="true" />
+                    <span>
+                        All times are shown in your local time
+                        {browserTimeZone ? (
+                            <>
+                                {" "}
+                                (<span className="font-medium text-foreground">{browserTimeZone.replace(/_/g, " ")}</span>)
+                            </>
+                        ) : null}
+                        . Your confirmation email and calendar invite will use the same time.
                     </span>
-                    <span>Our timezone · {hostTimezoneLabel}</span>
                 </div>
             </div>
         </TooltipProvider>

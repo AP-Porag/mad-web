@@ -327,7 +327,7 @@ export default async function ServicePage({
                                     <span className="text-accent">?</span>
                                 </h2>
                                 <p className="mt-3 text-base text-muted-foreground">
-                                    Get a scoped estimate within 24 hours, or book a 15-minute call to talk through your project.
+                                    Get a scoped estimate within 24 hours, or book a 30-minute call to talk through your project.
                                 </p>
                             </div>
                             <div className="flex flex-col gap-3 sm:flex-row lg:shrink-0">

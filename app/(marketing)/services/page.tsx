@@ -231,7 +231,7 @@ function PageHeader(): React.JSX.Element {
                             </Link>
                         </Button>
                         <Button asChild variant="outline" size="lg">
-                            <Link href="/book">Book a 15-min call</Link>
+                            <Link href="/book">Book a 30-min call</Link>
                         </Button>
                     </div>
                 </div>

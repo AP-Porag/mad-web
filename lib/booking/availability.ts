@@ -77,7 +77,10 @@ export function isOfferableSlot(startIso: string): boolean {
   const start = new Date(startIso)
   if (Number.isNaN(start.getTime())) return false
   const key = dateKeyInTz(start, BOOKING_CONFIG.timezone)
-  return generateSlotsForDateKey(key).some((slot) => new Date(slot.start).getTime() === start.getTime())
+  // Windows can run past midnight, so a 1 AM slot may belong to the previous day.
+  return [addDaysToKey(key, -1), key].some((dayKey) =>
+    generateSlotsForDateKey(dayKey).some((slot) => new Date(slot.start).getTime() === start.getTime()),
+  )
 }
 
 export function overlapsAny(startMs: number, endMs: number, busy: ReadonlyArray<Interval>): boolean {

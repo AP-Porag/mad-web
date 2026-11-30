@@ -74,7 +74,7 @@ export function ResultReveal({ result, token, serviceTitle }: ResultRevealProps)
                 <Button asChild size="lg">
                     <Link href={bookHref}>
                         <CalendarClock strokeWidth={1.5} className="mr-2 size-4" aria-hidden />
-                        Book a 15-min call
+                        Book a 30-min call
                     </Link>
                 </Button>
                 <Button asChild size="lg" variant="outline">

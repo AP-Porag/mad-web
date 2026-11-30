@@ -214,9 +214,21 @@ export async function POST(request: Request): Promise<NextResponse> {
   const labels = ["mongodb", "customer_email", "notification"]
   results.forEach((result, index) => {
     if (result.status === "rejected") {
-      console.warn(`[book] ${labels[index]} failed:`, result.reason)
+      console.error(`[book] ${labels[index]} failed:`, result.reason)
     }
   })
+
+  // sendEmail never throws — it reports problems in its result, so check it explicitly.
+  // On Vercel this shows up under Project → Logs; "skipped" means RESEND_API_KEY is
+  // missing from the Vercel environment variables (or the app wasn't redeployed after adding it).
+  const emailResult = results[1]
+  if (emailResult.status === "fulfilled" && !emailResult.value.success) {
+    console.error(
+      emailResult.value.skipped
+        ? "[book] confirmation email skipped: RESEND_API_KEY is not set in this environment"
+        : `[book] confirmation email rejected by Resend: ${emailResult.value.error ?? "unknown error"}`,
+    )
+  }
 
   const body: BookingSuccess = {
     ok: true,

@@ -26,7 +26,7 @@ export default function EstimateSentPage(): React.JSX.Element {
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Button asChild>
-                    <Link href="/book">Book a 15-min call</Link>
+                    <Link href="/book">Book a 30-min call</Link>
                 </Button>
                 <Button asChild variant="outline">
                     <Link href="/tools/project-cost-estimator">Run it again</Link>

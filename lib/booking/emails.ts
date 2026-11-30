@@ -57,7 +57,6 @@ export function buildConfirmationEmail(input: ConfirmationEmailInput): EmailCont
         ${row("When", `${escapeHtml(input.dateLabel)}<br/>${escapeHtml(input.timeLabel)} – ${escapeHtml(input.endTimeLabel)} (${escapeHtml(input.zoneLabel)})`)}
         ${row("Length", `${input.durationMinutes} minutes`)}
         ${row("Where", whereCell)}
-        ${row("Our time", escapeHtml(input.hostTimeLabel))}
       </table>
       <div style="margin:0 0 24px;">
         ${joinButton}<a href="${escapeHtml(input.icsUrl)}" style="display:inline-block;margin:0 8px 8px 0;padding:11px 19px;border:1px solid #E5E1D6;color:#0A0E1A;border-radius:8px;font-size:14px;font-weight:600;text-decoration:none;">Add to calendar</a>
@@ -80,7 +79,6 @@ export function buildConfirmationEmail(input: ConfirmationEmailInput): EmailCont
     `When: ${input.dateLabel}, ${input.timeLabel} – ${input.endTimeLabel} (${input.zoneLabel})`,
     `Length: ${input.durationMinutes} minutes`,
     input.meetLink ? `Join: ${input.meetLink}` : `Where: ${input.meetingPlatform} (link in your calendar invite)`,
-    `Our time: ${input.hostTimeLabel}`,
     "",
     `Add to calendar: ${input.icsUrl}`,
     "",

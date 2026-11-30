@@ -17,7 +17,7 @@ type BookPageProps = {
 }
 
 const DESCRIPTION =
-    "Book a free 15-minute call with Mad Brain. No sales pitch — we'll talk about what you're building and figure out if we're a fit."
+    "Book a free 30-minute call with Mad Brain. No sales pitch — we'll talk about what you're building and figure out if we're a fit."
 
 const COVERED = [
     { title: "Where things stand", body: "What you're building, what's working, and where it's stuck." },
@@ -29,7 +29,7 @@ const COVERED = [
 export async function generateMetadata(): Promise<Metadata> {
     // ogImage omitted on purpose → default OG image. Add ogImage once /og/og-book.webp exists.
     return buildMetadata({
-        title: "Book a 15-min call",
+        title: "Book a 30-min call",
         description: DESCRIPTION,
         path: "/book",
     })
@@ -44,7 +44,7 @@ export default async function BookPage({ searchParams }: BookPageProps): Promise
     const contactPageJsonLd = {
         "@context": "https://schema.org",
         "@type": "ContactPage",
-        name: "Book a 15-minute call — Mad Brain",
+        name: "Book a 30-minute call — Mad Brain",
         description: DESCRIPTION,
         url: `${SITE.url}/book`,
         isPartOf: { "@type": "WebSite", name: "Mad Brain", url: SITE.url },
@@ -68,7 +68,7 @@ export default async function BookPage({ searchParams }: BookPageProps): Promise
                         id="book-heading"
                         className="mt-3 font-mono text-4xl font-semibold tracking-[-0.02em] text-foreground sm:text-5xl"
                     >
-                        Book a 15-minute call<span className="text-accent">.</span>
+                        Book a 30-minute call<span className="text-accent">.</span>
                     </h1>
                     <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
                         No sales pitch. We&apos;ll talk about what you&apos;re building and figure out if we&apos;re a fit.
@@ -135,7 +135,6 @@ export default async function BookPage({ searchParams }: BookPageProps): Promise
                                 daysOut={BOOKING_CONFIG.daysOut}
                                 durationMinutes={BOOKING_CONFIG.slotDurationMinutes}
                                 meetingPlatform={BOOKING_CONFIG.meetingPlatform}
-                                hostTimezoneLabel={BOOKING_CONFIG.timezoneLabel}
                                 contactEmail={BOOKING_CONFIG.hostEmail}
                                 source={estimateToken ? "estimator_email" : "direct"}
                                 estimateToken={estimateToken}

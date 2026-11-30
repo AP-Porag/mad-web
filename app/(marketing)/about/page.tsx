@@ -324,7 +324,7 @@ export default function AboutPage(): React.JSX.Element {
                                 Have a project in mind?
                             </h2>
                             <p className="mt-5 text-base text-background/70 sm:text-lg">
-                                Tell us what you&apos;re trying to build. We&apos;ll send a scoped estimate within 24 hours — or jump on a 15-minute call if you&apos;d rather talk it through.
+                                Tell us what you&apos;re trying to build. We&apos;ll send a scoped estimate within 24 hours — or jump on a 30-minute call if you&apos;d rather talk it through.
                             </p>
                         </div>
                         <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
@@ -344,7 +344,7 @@ export default function AboutPage(): React.JSX.Element {
                                 variant="outline"
                                 className="border-background/30 bg-transparent text-background hover:bg-background/10 hover:text-background focus-visible:ring-accent"
                             >
-                                <Link href="/book">Or book a 15-min call</Link>
+                                <Link href="/book">Or book a 30-min call</Link>
                             </Button>
                         </div>
                     </div>

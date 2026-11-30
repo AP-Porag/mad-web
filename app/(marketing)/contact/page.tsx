@@ -150,7 +150,7 @@ export default function ContactPage(): React.JSX.Element {
                                 </p>
                                 <Button asChild variant="outline" size="sm" className="mt-2">
                                     <Link href="/book">
-                                        Book a 15-minute call
+                                        Book a 30-minute call
                                         <ArrowRight aria-hidden="true" className="size-4" strokeWidth={1.5} />
                                     </Link>
                                 </Button>

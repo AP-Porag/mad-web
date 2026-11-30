@@ -23,17 +23,19 @@ export const BOOKING_CONFIG: BookingConfig = {
   timezone: "Asia/Dhaka",
   timezoneLabel: "Dhaka (GMT+6)",
   // Index = day of week in the host timezone. 0 = Sunday … 6 = Saturday. null = closed.
+  // An end past "24:00" runs into the next morning: "28:00" = 4:00 AM the next day.
+  // 09:00 → 04:00 Dhaka covers US, UK/EU and Australian business hours.
   workingHours: [
     null,
-    { start: "09:00", end: "17:00" },
-    { start: "09:00", end: "17:00" },
-    { start: "09:00", end: "17:00" },
-    { start: "09:00", end: "17:00" },
-    { start: "09:00", end: "17:00" },
+    { start: "09:00", end: "28:00" },
+    { start: "09:00", end: "28:00" },
+    { start: "09:00", end: "28:00" },
+    { start: "09:00", end: "28:00" },
+    { start: "09:00", end: "28:00" },
     null,
   ],
-  slotDurationMinutes: 15,
-  // Start-to-start spacing: 15 min call + 15 min buffer.
+  slotDurationMinutes: 30,
+  // Start-to-start spacing: back-to-back 30 min slots.
   slotIntervalMinutes: 30,
   minNoticeHours: 4,
   daysOut: 21,
